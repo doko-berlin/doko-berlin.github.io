@@ -2944,21 +2944,42 @@
                 return playedCount / gamesOnly.length;
             }
 
-            const walk = walkRoster(match.order, gamesOnly, normalizeSegments(match.rosterSegments));
-            const allRounds = new Set();
-            const roundsPlayed = new Set();
+            // Rundenaufteilung des Abends einmal berechnen und für alle Spieler wiederverwenden
+            // (während eines Berechnungslaufs, siehe withParticipationCache).
+            let data = participationCache ? participationCache.get(match) : null;
+            if (!data) {
+                const walk = walkRoster(match.order, gamesOnly, normalizeSegments(match.rosterSegments));
+                const allRounds = new Set();
+                const playedByPlayer = new Map();   // Spieler -> Set der Runden mit Punkten
+                gamesOnly.forEach((g, i) => {
+                    const gm = normalizeGame(g);
+                    const roundNum = walk.info[i].roundNum;
+                    allRounds.add(roundNum);
+                    if (gm.points) {
+                        Object.keys(gm.points).forEach(name => {
+                            if (gm.points[name] === undefined) return;
+                            let set = playedByPlayer.get(name);
+                            if (!set) { set = new Set(); playedByPlayer.set(name, set); }
+                            set.add(roundNum);
+                        });
+                    }
+                });
+                data = { totalRounds: allRounds.size, playedByPlayer };
+                if (participationCache) participationCache.set(match, data);
+            }
+            if (data.totalRounds === 0) return 1.0;
+            const played = data.playedByPlayer.get(player);
+            return (played ? played.size : 0) / data.totalRounds;
+        }
 
-            gamesOnly.forEach((g, i) => {
-                const gm = normalizeGame(g);
-                const roundNum = walk.info[i].roundNum;
-                allRounds.add(roundNum);
-                if (gm.points && gm.points[player] !== undefined) {
-                    roundsPlayed.add(roundNum);
-                }
-            });
-
-            if (allRounds.size === 0) return 1.0;
-            return roundsPlayed.size / allRounds.size;
+        // Zwischenspeicher für getEveningParticipation: gilt nur innerhalb eines einzelnen, synchronen
+        // Berechnungslaufs (z.B. render()), in dem sich die Abende nicht ändern. Außerhalb ist er leer,
+        // dann wird wie bisher bei jedem Aufruf neu gerechnet.
+        let participationCache = null;
+        function withParticipationCache(fn) {
+            if (participationCache) return fn();   // verschachtelter Aufruf: vorhandenen Cache weiterverwenden
+            participationCache = new WeakMap();
+            try { return fn(); } finally { participationCache = null; }
         }
 
         // Hat der Spieler an diesem gespeicherten Abend tatsächlich mitgespielt? Bei Spiel-für-Spiel-
@@ -5460,7 +5481,8 @@
         const SB_WEEKDAYS_LONG = ['montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags', 'sonntags'];
         const SB_MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 
-        function sbBuildFacts() {
+        function sbBuildFacts() { return withParticipationCache(sbBuildFactsCore); }
+        function sbBuildFactsCore() {
             const evenings = [];
             const games = [];
             Object.keys(state.seasons || {}).forEach(seasonKey => {
@@ -6937,7 +6959,8 @@
             showToast(text, 'steel');
         }
 
-        function calculateAllTimeRecords() {
+        function calculateAllTimeRecords() { return withParticipationCache(calculateAllTimeRecordsCore); }
+        function calculateAllTimeRecordsCore() {
             let globalHostStats = {};
             let globalHostAllCount = {}; // { player: 0 } - ALLE jemals gehosteten Abende (unabhängig vom Punktetyp)
             let globalSoloStats = {}; // { player: { played: 0, won: 0 } }
@@ -7106,6 +7129,10 @@
                             eveningGamesWon[p] = 0;
                         });
 
+                        // Disqualifikation je Spieler einmal pro Abend bestimmen (nicht je Spiel und Spieler).
+                        const disqInMatch = {};
+                        allUniquePlayers.forEach(p => { disqInMatch[p] = isPlayerDisqualifiedInMatch(match, p); });
+
                         match.games.forEach(g => {
                             if (!g || g.isRoundMarker) return;
                             const gm = normalizeGame(g);
@@ -7113,7 +7140,7 @@
                                 // An diesem Abend disqualifizierte Spieler (< 60% Teilnahme) dürfen
                                 // nicht in die ewige Solo-/Ansagen-Bestenliste einfließen – analog
                                 // zur Behandlung bei Tagessieg und Host-Statistik weiter oben.
-                                if (isPlayerDisqualifiedInMatch(match, p)) return;
+                                if (disqInMatch[p]) return;
                                 // Zählt jedes Spiel, an dem der Spieler tatsächlich teilgenommen hat
                                 // (nicht ausgesetzt) – Basis für die Solo-/Ansage-Häufigkeitsquote.
                                 if (gm.points && gm.points[p] !== undefined) {
@@ -7152,7 +7179,7 @@
                         // Spielers an EINEM Abend (nicht über die ganze Historie gemittelt wie beim
                         // Tagessieg-König).
                         allUniquePlayers.forEach(p => {
-                            if (isPlayerDisqualifiedInMatch(match, p)) return;
+                            if (disqInMatch[p]) return;
                             const played = eveningGamesPlayed[p] || 0;
                             if (played === 0) return;
                             const quote = (eveningGamesWon[p] / played) * 100;
@@ -8672,10 +8699,65 @@
             });
         }
 
+        // Baut den Spielverlauf eines gespeicherten Abends (Liste aller Spiele). Wird erst beim ersten
+        // Aufklappen erzeugt, nicht bei jedem render() für alle Abende der Saison – das spart bei vielen
+        // Abenden einen großen Teil der Renderzeit.
+        function buildGameLogHtml(match) {
+            let gameNum = 1;
+            const order = match.order || Object.keys(match.scores || {});
+            // isVirtualPlaceholder rausfiltern: processGamesList() hängt am Ende IMMER einen
+            // Platzhalter-Rundenmarker an, wenn der letzte Spieltag exakt auf einer
+            // Rundengrenze endete - sinnvoll für die laufende Live-Ansicht (zeigt schon
+            // "Runde X" bevor das erste Spiel eingetragen ist), aber hier im bereits
+            // gespeicherten, abgeschlossenen Spielverlauf überflüssig: gibt keine "nächste
+            // Runde" mehr, also auch keinen Marker dafür ohne folgende Spiele.
+            const processedHistGames = processGamesList(order, match.games, normalizeSegments(match.rosterSegments)).filter(g => !g.isVirtualPlaceholder);
+            return processedHistGames.map((g, idx) => {
+                if (g.isRoundMarker) {
+                    return `
+                    <div class="relative flex py-1.5 items-center">
+                        <div class="flex-grow border-t border-indigo-200 dark:border-indigo-950"></div>
+                        <span class="flex-shrink mx-3 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/60 shadow-sm">Runde ${g.roundNumber}${g.rosterNote ? ' · ' + escapeHtml(g.rosterNote) : ''}</span>
+                        <div class="flex-grow border-t border-indigo-200 dark:border-indigo-950"></div>
+                    </div>`;
+                }
+                const gm = normalizeGame(g);
+                const html = `
+                    <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-1.5 text-[10px] flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="flex flex-wrap items-center gap-1.5 text-left">
+                            <span class="font-bold text-gray-500 dark:text-slate-400 shrink-0">Spiel ${gameNum}:</span>
+                            ${order.filter(pn => !g._present || g._present.includes(pn)).map(pName => {
+                                if (!gm.points || gm.points[pName] === undefined) return `<span class="text-gray-400 dark:text-slate-600">${escapeHtml(pName)} (aus)</span>`;
+                                const v = gm.points[pName];
+                                const extras = [];
+                                if (gm.solo && gm.solo[pName]) {
+                                    const type = gm.soloType?.[pName] || '';
+                                    extras.push(soloDisplayLabel(gm.soloKind?.[pName], type));
+                                }
+                                if (gm.ansage && gm.ansage[pName]) {
+                                    extras.push('Ansage');
+                                }
+                                const extraText = extras.length ? ` <span class="text-slate-400 dark:text-slate-400">(${extras.join(', ')})</span>` : '';
+                                return `<span class="${v >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'} font-mono">${escapeHtml(pName)} ${v > 0 ? '+' : ''}${formatDE(v)}${extraText}</span>`;
+                            }).join(' · ')}
+                        </div>
+                        ${g._dealerName ? `<span class="text-[9px] text-amber-600 dark:text-amber-500 bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900 rounded px-1 shrink-0">Geber: ${escapeHtml(g._dealerName)}</span>` : ''}
+                    </div>
+                `;
+                gameNum++;
+                return html;
+            }).join('');
+        }
+
         function toggleGameLog(matchId) {
             const el = document.getElementById(`gamelog-${matchId}`);
             if (!el) return;
             const willShow = el.classList.contains('hidden');
+            if (willShow && !el.dataset.built) {
+                const seasonNow = state.seasons[state.currentSeasonKey];
+                const matchNow = seasonNow && seasonNow.matches ? seasonNow.matches[matchId] : null;
+                if (matchNow) { el.innerHTML = buildGameLogHtml(matchNow); el.dataset.built = '1'; }
+            }
             el.classList.toggle('hidden');
 
             // Spielverlauf und Statistiken sind gegenseitig exklusiv: Wird der eine
@@ -9409,7 +9491,8 @@
             }
         }
 
-        function render() {
+        function render() { return withParticipationCache(renderCore); }
+        function renderCore() {
             const season = state.currentSeasonKey ? state.seasons[state.currentSeasonKey] : null;
             const isHist = season && season.isHistorical;
             const seasonPlayers = season ? (season.players || []) : [];
@@ -10249,54 +10332,7 @@
                                     <span class="text-gray-300 dark:text-slate-600">|</span>
                                     <button onclick="toggleMatchStats('${id}')" id="toggleStatsBtn-${id}" class="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer flex items-center gap-0.5 font-bold">📊 Statistiken</button>
                                 </div>
-                                <div id="gamelog-${id}" class="hidden mt-2 space-y-1">
-                                    ${(() => {
-                                        let gameNum = 1;
-                                        const order = match.order || Object.keys(match.scores || {});
-                                        // isVirtualPlaceholder rausfiltern: processGamesList() hängt am Ende IMMER einen
-                                        // Platzhalter-Rundenmarker an, wenn der letzte Spieltag exakt auf einer
-                                        // Rundengrenze endete - sinnvoll für die laufende Live-Ansicht (zeigt schon
-                                        // "Runde X" bevor das erste Spiel eingetragen ist), aber hier im bereits
-                                        // gespeicherten, abgeschlossenen Spielverlauf überflüssig: gibt keine "nächste
-                                        // Runde" mehr, also auch keinen Marker dafür ohne folgende Spiele.
-                                        const processedHistGames = processGamesList(order, match.games, normalizeSegments(match.rosterSegments)).filter(g => !g.isVirtualPlaceholder);
-                                        return processedHistGames.map((g, idx) => {
-                                            if (g.isRoundMarker) {
-                                                return `
-                                                <div class="relative flex py-1.5 items-center">
-                                                    <div class="flex-grow border-t border-indigo-200 dark:border-indigo-950"></div>
-                                                    <span class="flex-shrink mx-3 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/60 shadow-sm">Runde ${g.roundNumber}${g.rosterNote ? ' · ' + escapeHtml(g.rosterNote) : ''}</span>
-                                                    <div class="flex-grow border-t border-indigo-200 dark:border-indigo-950"></div>
-                                                </div>`;
-                                            }
-                                            const gm = normalizeGame(g);
-                                            const html = `
-                                                <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-1.5 text-[10px] flex flex-wrap items-center justify-between gap-1.5">
-                                                    <div class="flex flex-wrap items-center gap-1.5 text-left">
-                                                        <span class="font-bold text-gray-500 dark:text-slate-400 shrink-0">Spiel ${gameNum}:</span>
-                                                        ${order.filter(pn => !g._present || g._present.includes(pn)).map(pName => {
-                                                            if (!gm.points || gm.points[pName] === undefined) return `<span class="text-gray-400 dark:text-slate-600">${escapeHtml(pName)} (aus)</span>`;
-                                                            const v = gm.points[pName];
-                                                            const extras = [];
-                                                            if (gm.solo && gm.solo[pName]) {
-                                                                const type = gm.soloType?.[pName] || '';
-                                                                extras.push(soloDisplayLabel(gm.soloKind?.[pName], type));
-                                                            }
-                                                            if (gm.ansage && gm.ansage[pName]) {
-                                                                extras.push('Ansage');
-                                                            }
-                                                            const extraText = extras.length ? ` <span class="text-slate-400 dark:text-slate-400">(${extras.join(', ')})</span>` : '';
-                                                            return `<span class="${v >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'} font-mono">${escapeHtml(pName)} ${v > 0 ? '+' : ''}${formatDE(v)}${extraText}</span>`;
-                                                        }).join(' · ')}
-                                                    </div>
-                                                    ${g._dealerName ? `<span class="text-[9px] text-amber-600 dark:text-amber-500 bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900 rounded px-1 shrink-0">Geber: ${escapeHtml(g._dealerName)}</span>` : ''}
-                                                </div>
-                                            `;
-                                            gameNum++;
-                                            return html;
-                                        }).join('');
-                                    })()}
-                                </div>
+                                <div id="gamelog-${id}" class="hidden mt-2 space-y-1"></div>
                                 <div id="statscontainer-${id}" class="${expandedMatchStats[id] ? '' : 'hidden'} mt-3 space-y-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl"></div>
                                 ` : ''}
                             </div>
