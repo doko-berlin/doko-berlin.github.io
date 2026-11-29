@@ -55,6 +55,24 @@
         /* Eingabebereich (Spiel für Spiel): große Umschalt-Chips statt winziger Kontrollkästchen.
            Die echten Checkboxen bleiben (unsichtbar) im DOM – ids, onchange und .checked/.disabled
            funktionieren unverändert; nur das Aussehen kommt vom benachbarten .ec-t. */
+        /* Punkte-Zähler bei der Spiel-für-Spiel-Eingabe: − | Eingabefeld | + */
+        .pt-row { display: flex; align-items: center; gap: 8px; }
+        .pt-btn { flex: none; width: 52px; height: 48px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f1f5f9; font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+        .pt-btn:active { background: #e2e8f0; }
+        .pt-minus { color: #b91c1c; }
+        .pt-plus { color: #15803d; }
+        .pt-in { flex: 1; min-width: 0; height: 48px; box-sizing: border-box; text-align: center; font-size: 22px; font-weight: 700; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-variant-numeric: tabular-nums; -moz-appearance: textfield; padding: 0; }
+        .pt-in::placeholder { color: #94a3b8; font-weight: 500; font-size: 15px; }
+        .pt-in::-webkit-outer-spin-button, .pt-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .pt-in.pt-pos { color: #15803d; }
+        .pt-in.pt-neg { color: #b91c1c; }
+        .dark .pt-btn { background: #1e293b; border-color: #475569; }
+        .dark .pt-btn:active { background: #334155; }
+        .dark .pt-minus { color: #f87171; }
+        .dark .pt-plus { color: #4ade80; }
+        .dark .pt-in { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+        .dark .pt-in.pt-pos { color: #4ade80; }
+        .dark .pt-in.pt-neg { color: #f87171; }
         .ec { display: block; position: relative; cursor: pointer; }
         .ec-in { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
         .ec-t { display: block; text-align: center; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; border-radius: 999px; padding: 10px 4px; font-size: 12px; font-weight: 600; line-height: 1.2; transition: background-color .15s, border-color .15s, color .15s; user-select: none; }
@@ -96,6 +114,9 @@
         .dark .lt-first.lt-tot { box-shadow: inset -1px 0 0 rgba(251, 191, 36, .35), 0 3px 0 #f59e0b, 0 5px 6px rgba(0, 0, 0, .35); }
         .lt-dealer { background-color: #eceff3 !important; }
         .dark .lt-dealer { background-color: rgba(148, 163, 184, .16) !important; }
+        /* Spieler, der bei diesem Spiel (noch/nicht mehr) nicht am Tisch war: dezent schraffiert */
+        .lt-absent { background-image: repeating-linear-gradient(135deg, transparent 0, transparent 4px, rgba(148, 163, 184, .30) 4px, rgba(148, 163, 184, .30) 5px) !important; }
+        .dark .lt-absent { background-image: repeating-linear-gradient(135deg, transparent 0, transparent 4px, rgba(148, 163, 184, .22) 4px, rgba(148, 163, 184, .22) 5px) !important; }
         .lt-legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; border: 1px solid rgba(148, 163, 184, .5); background-color: #eceff3; }
         .dark .lt-legend-dot { background-color: rgba(148, 163, 184, .16); }
         @media (max-width: 639px) {
@@ -440,6 +461,30 @@
         .ann-btn.ann-off { color: #94a3b8; background: #f1f5f9; }
         .dark .ann-btn { color: #cbd5e1; background: #1e293b; border-color: #475569; }
         .dark .ann-btn.ann-off { color: #64748b; background: #0f172a; }
+        /* Titelzeile der Spieleingabe: Buttons rutschen bei wenig Platz in eine zweite Zeile, statt über den Rand zu ragen */
+        .ann-head { flex-wrap: wrap; }
+        .ann-head > p { white-space: nowrap; }
+        .ann-row { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-left: auto; max-width: 100%; }
+        .ann-btn { white-space: nowrap; }
+        /* Dialog "Spielerwechsel" */
+        #rosterModal { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(15,23,42,.5); align-items: center; justify-content: center; padding: 16px; }
+        #rosterModal.rs-open { display: flex; }
+        #rosterModal .rs-card { background: #fff; color: #334155; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,.25); width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; padding: 18px; }
+        .dark #rosterModal .rs-card { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+        #rosterModal .rs-h { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+        #rosterModal .rs-t { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+        #rosterModal .rs-p { font-size: 12px; line-height: 1.45; margin: 6px 0; }
+        #rosterModal .rs-muted { color: #64748b; }
+        .dark #rosterModal .rs-muted { color: #94a3b8; }
+        #rosterModal .rs-l { display: block; font-size: 11px; font-weight: 600; margin: 8px 0 3px; }
+        #rosterModal .rs-sec { border-top: 1px solid #e2e8f0; padding: 12px 0 6px; margin-top: 8px; }
+        .dark #rosterModal .rs-sec { border-top-color: #334155; }
+        #rosterModal .rs-sel { width: 100%; font-size: 14px; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; }
+        .dark #rosterModal .rs-sel { background: #0f172a; color: #f1f5f9; border-color: #475569; }
+        #rosterModal .rs-btn { width: 100%; font-size: 13px; font-weight: 700; padding: 9px; border-radius: 10px; border: 0; cursor: pointer; margin-top: 10px; }
+        #rosterModal .rs-btn-primary { background: #d97706; color: #fff; }
+        #rosterModal .rs-btn-ghost { background: #f1f5f9; color: #334155; }
+        .dark #rosterModal .rs-btn-ghost { background: #334155; color: #e2e8f0; }
 
         /* Regelverstoß-Box im Eingabebereich */
         .pen-card { background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 8px 10px; }
@@ -674,6 +719,14 @@
         </div>
     </div>
 
+    <!-- Spielerwechsel während eines Abends -->
+    <div id="rosterModal" onclick="if(event.target === this) closeRosterDialog()">
+        <div class="rs-card" onclick="event.stopPropagation()">
+            <div id="rosterModalBody"></div>
+            <button type="button" class="rs-btn rs-btn-ghost" onclick="closeRosterDialog()">Schließen</button>
+        </div>
+    </div>
+
     <div id="playerDetailsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target === this) closePlayerModal()">
         <div class="bg-white dark:bg-slate-800 dark:border dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm p-6 relative flex flex-col max-h-[90vh] my-auto" onclick="event.stopPropagation()">
             <h2 id="playerModalName" class="text-2xl font-bold mb-4 text-steel-800 dark:text-steel-400 border-b dark:border-slate-700 pb-2 shrink-0">Spieler Name</h2>
@@ -709,10 +762,24 @@
             <h2 class="text-2xl font-bold mb-4 text-steel-800 dark:text-steel-400 border-b dark:border-slate-700 pb-2 flex items-center gap-2">✨ Changelog (What's new?)</h2>
             <div class="space-y-4 max-h-96 overflow-y-auto pr-1">
 
-                <!-- Version 2.5.1 -->
+                <!-- Version 2.6 -->
                 <div class="border-l-2 border-steel-500 pl-3 py-1">
                     <div class="flex justify-between items-center">
-                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 2.5.1</span>
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 2.6</span>
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">29.11.2026</span>
+                    </div>
+                    <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
+                        <li><strong>Spielerwechsel im Eingabebereich:</strong> Während eines Abends kann ein Spieler dazukommen oder gehen, auch mehrfach. Nicht anwesende Spieler sind in der Live-Tabelle schraffiert.</li>
+                        <li><strong>Punkte-Zähler:</strong> Die Punkte werden mit „−“ und „+“ eingetragen, gedrückt halten zählt hoch. Bei 2 gegen 2 und bei einem Solo ergänzt die App die Gegenseite selbst.</li>
+                        <li><strong>Prüfung der Punkte:</strong> Beim Speichern werden nur noch erreichbare Punktmuster akzeptiert (2 gegen 2 oder Solo). Ein Solo muss beim Solospieler markiert sein.</li>
+                        <li><strong>Statistik-Baukasten:</strong> Saisons erscheinen als „1/18“, „2/18“ usw.</li>
+                    </ul>
+                </div>
+
+                <!-- Version 2.5.1 -->
+                <div class="border-l-2 border-slate-300 dark:border-slate-700 pl-3 py-1">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-600 dark:text-slate-300">Version 2.5.1</span>
                         <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">23.11.2026</span>
                     </div>
                     <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
@@ -1936,6 +2003,11 @@
         let entryMode = 'simple';
         let detailedOrder = [];      // aktive Teilnehmer dieses Abends, in Sitz-/Aussetz-Reihenfolge
         let detailedGames = [];
+        // Spielerwechsel während eines Abends: Liste von Besetzungen [{ from, order }]. from = Anzahl der
+        // (regulär gezählten) Spiele, die vor dieser Besetzung erfasst waren; order = Sitzreihenfolge der
+        // am Tisch sitzenden Spieler. Leer = keine Wechsel (Besetzung = detailedOrder, wie bisher).
+        // detailedOrder enthält in jedem Fall ALLE Teilnehmer des Abends (auch später Gekommene/Gegangene).
+        let detailedSegments = [];
         let editingGameIndex = null; // Index des aktuell im Formular bearbeiteten Spiels (null = neues Spiel)
         // Manuelle Abweichungen von der vorgeschlagenen Aussetz-Rotation für das NÄCHSTE (noch nicht
         // gespeicherte) Spiel. Wird separat vom DOM gehalten, damit ein durch einen Hintergrund-Update
@@ -2671,15 +2743,136 @@
             return nonPflichtCount;
         }
 
-        // Berechnet den nächsten Geber-Index basierend auf dem Pflichtsolo-Automatismus (für 4-7 Spieler)
-        function getNextDealerIndex(order, games) {
+        // === SPIELERWECHSEL WÄHREND EINES ABENDS ===
+        // Besetzungen (Segmente) normalisieren. Firebase liefert Arrays teils als Objekte zurück.
+        function normalizeSegments(raw) {
+            let arr = raw;
+            if (arr && !Array.isArray(arr) && typeof arr === 'object') arr = Object.values(arr);
+            if (!Array.isArray(arr)) return [];
+            return arr
+                .filter(sg => sg && sg.order)
+                .map(sg => ({
+                    from: parseInt(sg.from) || 0,
+                    order: (Array.isArray(sg.order) ? sg.order : Object.values(sg.order)).filter(Boolean)
+                }))
+                .filter(sg => sg.order.length > 0);
+        }
+
+        function describeRosterChange(prev, next) {
+            const joined = next.filter(n => !prev.includes(n));
+            const left = prev.filter(n => !next.includes(n));
+            return [...joined.map(n => '➕ ' + n + ' kommt dazu'), ...left.map(n => '➖ ' + n + ' geht')].join(' · ');
+        }
+
+        // Aussetzer beim Gast-Geber-Spiel: Beim alten Tisch hätten der Geber und die (k-1) rechts von ihm
+        // sitzenden Spieler ausgesetzt (rechts = vorherige Einträge der Sitzreihenfolge). Ohne den Geber
+        // bleiben davon die k Spieler direkt vor ihm übrig, k = neue Spielerzahl - 4.
+        function guestSittingOut(guestSeat, newOrder) {
+            const k = newOrder.length - 4;
+            if (!guestSeat || k <= 0) return [];
+            const out = [];
+            const n = guestSeat.order.length;
+            for (let i = 1; i < n && out.length < k; i++) {
+                const cand = guestSeat.order[(guestSeat.idx - i + n) % n];
+                if (newOrder.includes(cand)) out.push(cand);
+            }
+            return out;
+        }
+
+        // Läuft die Spiele eines Abends durch und ermittelt je Spiel Geber, Runde und Besetzung.
+        // Ohne Segmente identisch zur bisherigen Logik (Geber = regulär gezählte Spiele % N,
+        // Runde = floor(regulär gezählte Spiele / N) + 1; Pflichtsolos rücken nicht weiter).
+        // Mit Segmenten gilt je Besetzung ihre eigene Spielerzahl N. Bei einem Wechsel
+        //  - bleibt der Geber, der als Nächster dran wäre (ist er gegangen: der nächste noch Anwesende),
+        //  - beginnt eine neue Runde.
+        function walkRoster(order, games, segments) {
+            const base = Array.isArray(order) ? order.slice() : [];
+            const segs = (segments && segments.length) ? segments : [{ from: 0, order: base }];
+            const gamesOnly = (games || []).filter(g => g && !g.isRoundMarker);
+            const info = [];
+            let si = 0;
+            let seg = segs[0];
+            let N = Math.max(seg.order.length, 1);
+            let dealerIdx = 0, step = 0, gamesInSeg = 0, roundBase = 0, notes = [], guest = null, guestSeat = null;
+
+            const switchTo = () => {
+                const prev = seg, prevN = N, prevIdx = dealerIdx;
+                roundBase += Math.max(Math.ceil(step / prevN), gamesInSeg > 0 ? 1 : 0);
+                si++;
+                seg = segs[si];
+                N = Math.max(seg.order.length, 1);
+                const wanted = prev.order[prevIdx % Math.max(prev.order.length, 1)];
+                let idx = seg.order.indexOf(wanted);
+                if (idx < 0) {
+                    for (let k = 1; k < prev.order.length; k++) {
+                        const cand = prev.order[(prevIdx + k) % prev.order.length];
+                        const ci = seg.order.indexOf(cand);
+                        if (ci >= 0) { idx = ci; break; }
+                    }
+                }
+                // Gast-Geber (Gehen genau eines Spielers, bei 4 bis 7 Spielern): Geht der Spieler, der als
+                // Nächster geben würde, gibt er noch ein letztes Mal. Dieses Spiel spielen die
+                // Verbleibenden und es eröffnet die neue Runde; danach geht es mit dem nächsten Spieler
+                // der Sitzreihenfolge weiter. Aussetzer bei diesem Spiel: siehe guestSittingOut().
+                const keepGuest = guest && !seg.order.includes(guest);
+                if (prev.order.length === seg.order.length + 1 && seg.order.length >= 4 && !seg.order.includes(wanted)) {
+                    guest = wanted;
+                    guestSeat = { order: prev.order, idx: prevIdx % Math.max(prev.order.length, 1) };
+                } else if (!keepGuest) {
+                    guest = null;
+                    guestSeat = null;
+                }
+                dealerIdx = idx < 0 ? 0 : idx;
+                step = 0;
+                gamesInSeg = 0;
+                notes.push(describeRosterChange(prev.order, seg.order));
+            };
+
+            gamesOnly.forEach((g, i) => {
+                while (si + 1 < segs.length && segs[si + 1].from <= i) switchTo();
+                const gm = normalizeGame(g);
+                const roundNum = roundBase + Math.floor(step / N) + 1;
+                info.push({
+                    dealerIdx: guest ? -1 : dealerIdx,
+                    dealerName: guest ? guest : seg.order[dealerIdx],
+                    roundNum,
+                    order: seg.order,
+                    present: guest ? [...seg.order, guest] : seg.order,
+                    notes
+                });
+                notes = [];
+                let isPflichtSolo = false;
+                if (gm.solo && gm.soloKind) {
+                    Object.keys(gm.solo).forEach(pName => {
+                        if (gm.solo[pName] && gm.soloKind[pName] === 'pflicht') isPflichtSolo = true;
+                    });
+                }
+                if (!isPflichtSolo) {
+                    if (guest) { guest = null; guestSeat = null; }   // Gast-Geber hat gegeben: Reihenfolge läuft weiter
+                    else dealerIdx = (dealerIdx + 1) % N;
+                    step++;
+                }
+                gamesInSeg++;
+            });
+            // Wechsel, der nach dem letzten erfassten Spiel erfolgte (noch kein Spiel in neuer Besetzung)
+            while (si + 1 < segs.length && segs[si + 1].from <= gamesOnly.length) switchTo();
+
+            return {
+                info,
+                next: { dealerIdx, order: seg.order, roundNum: roundBase + Math.floor(step / N) + 1, notes, guest, guestOut: guest ? guestSittingOut(guestSeat, seg.order) : [] }
+            };
+        }
+
+        // Berechnet den nächsten Geber-Index (innerhalb der aktuellen Besetzung) basierend auf dem
+        // Pflichtsolo-Automatismus (für 4-7 Spieler)
+        function getNextDealerIndex(order, games, segments) {
             const N = order ? order.length : 0;
             if (N < 4 || N > 7) return -1;
-            return getEffectiveRoundStep(games) % N;
+            return walkRoster(order, games, segments).next.dealerIdx;
         }
 
         // Verarbeitet die Spieleliste für die Anzeige und berechnet dynamisch Runden und Geber (für 4-7 Spieler)
-        function processGamesList(order, games) {
+        function processGamesList(order, games, segments) {
             const N = order ? order.length : 0;
             if (N < 4 || N > 7) {
                 return games || [];
@@ -2691,56 +2884,37 @@
             // Ohne diesen Schutz würde !g.isRoundMarker bei g === null mit einem TypeError abstürzen
             // und die komplette Spieltags-/Live-Ansicht unrenderbar machen.
             const gamesOnly = (games || []).filter(g => g && !g.isRoundMarker);
-            
-            let currentDealerIdx = 0;
-            let nonPflichtCount = 0;
+            const walk = walkRoster(order, gamesOnly, segments);
+
             let processedList = [];
             let lastRoundNum = 0;
 
             gamesOnly.forEach((g, idx) => {
                 const gm = normalizeGame(g);
-                const roundNum = Math.floor(nonPflichtCount / N) + 1;
-                
-                if (roundNum !== lastRoundNum) {
-                    processedList.push({
-                        isRoundMarker: true,
-                        roundNumber: roundNum
-                    });
-                    lastRoundNum = roundNum;
+                const inf = walk.info[idx];
+
+                if (inf.roundNum !== lastRoundNum) {
+                    const marker = { isRoundMarker: true, roundNumber: inf.roundNum };
+                    if (inf.notes && inf.notes.length) { marker.rosterNotes = inf.notes; marker.rosterNote = inf.notes.join(' · '); }
+                    processedList.push(marker);
+                    lastRoundNum = inf.roundNum;
                 }
 
-                const gameCopy = {
+                processedList.push({
                     ...gm,
-                    _dealerIdx: currentDealerIdx,
-                    _dealerName: order[currentDealerIdx],
-                    _roundNumber: roundNum,
-                    _indexInGamesOnly: idx
-                };
-
-                processedList.push(gameCopy);
-
-                let isPflichtSolo = false;
-                if (gm.solo && gm.soloKind) {
-                    Object.keys(gm.solo).forEach(pName => {
-                        if (gm.solo[pName] && gm.soloKind[pName] === 'pflicht') {
-                            isPflichtSolo = true;
-                        }
-                    });
-                }
-
-                if (!isPflichtSolo) {
-                    currentDealerIdx = (currentDealerIdx + 1) % N;
-                    nonPflichtCount++;
-                }
+                    _dealerIdx: inf.dealerIdx,
+                    _dealerName: inf.dealerName,
+                    _roundNumber: inf.roundNum,
+                    _indexInGamesOnly: idx,
+                    _present: inf.present
+                });
             });
 
-            const nextRoundNum = Math.floor(nonPflichtCount / N) + 1;
+            const nextRoundNum = walk.next.roundNum;
             if (processedList.length === 0 || lastRoundNum !== nextRoundNum) {
-                processedList.push({
-                    isRoundMarker: true,
-                    roundNumber: nextRoundNum,
-                    isVirtualPlaceholder: true
-                });
+                const ph = { isRoundMarker: true, roundNumber: nextRoundNum, isVirtualPlaceholder: true };
+                if (walk.next.notes && walk.next.notes.length) { ph.rosterNotes = walk.next.notes; ph.rosterNote = walk.next.notes.join(' · '); }
+                processedList.push(ph);
             }
 
             return processedList;
@@ -2751,7 +2925,9 @@
         // regulären (Nicht-Pflichtsolo) Spielen, ergänzt um ggf. dazwischen gespielte Pflichtsolos
         // (die die Runde nicht verlängern - siehe processGamesList/roundNum-Logik). Ein Spieler
         // gilt für eine Runde als teilgenommen, sobald er mindestens ein Spiel dieser Runde
-        // mitgespielt hat (nicht ausgesetzt hat).
+        // mitgespielt hat (nicht ausgesetzt hat). Bei einem Spielerwechsel (rosterSegments) beginnt
+        // mit jeder neuen Besetzung eine neue Runde; wer erst später kommt oder früher geht, hat
+        // entsprechend weniger Runden (Grundlage der 60-%-Regel).
         function getEveningParticipation(match, player) {
             if (!match || !match.games) return 1.0;
             const gamesOnly = match.games.filter(g => g && !g.isRoundMarker);
@@ -2768,28 +2944,17 @@
                 return playedCount / gamesOnly.length;
             }
 
-            let nonPflichtCount = 0;
+            const walk = walkRoster(match.order, gamesOnly, normalizeSegments(match.rosterSegments));
             const allRounds = new Set();
             const roundsPlayed = new Set();
 
-            gamesOnly.forEach(g => {
+            gamesOnly.forEach((g, i) => {
                 const gm = normalizeGame(g);
-                const roundNum = Math.floor(nonPflichtCount / N) + 1;
+                const roundNum = walk.info[i].roundNum;
                 allRounds.add(roundNum);
-
                 if (gm.points && gm.points[player] !== undefined) {
                     roundsPlayed.add(roundNum);
                 }
-
-                let isPflichtSolo = false;
-                if (gm.solo && gm.soloKind) {
-                    Object.keys(gm.solo).forEach(pName => {
-                        if (gm.solo[pName] && gm.soloKind[pName] === 'pflicht') {
-                            isPflichtSolo = true;
-                        }
-                    });
-                }
-                if (!isPflichtSolo) nonPflichtCount++;
             });
 
             if (allRounds.size === 0) return 1.0;
@@ -3427,6 +3592,7 @@
                 entryMode: entryMode,
                 detailedOrder: detailedOrder,
                 detailedGames: detailedGames,
+                rosterSegments: detailedSegments,
                 matchDate: dateInput ? dateInput.value : '',
                 host: hostSelect ? hostSelect.value : '',
                 belowSixty: matchBelowSixty,
@@ -3991,6 +4157,7 @@
                 // sonst greift der editLock-Listener während der 300ms-Ausblend-Transition fälschlich
                 // ein und fordert die gerade freigegebene Sperre direkt wieder an.
                 isAdminModalOpen = false;
+                closeRosterDialog();
                 releaseEditLock();
                 updateResumeBar();
                 modal.classList.add('opacity-0');
@@ -4025,6 +4192,7 @@
                         entryMode = liveDraft.entryMode || (season.isHistorical ? 'simple' : 'detailed');
                         detailedOrder = liveDraft.detailedOrder ? [...liveDraft.detailedOrder] : [];
                         detailedGames = (liveDraft.detailedGames || []).map(normalizeGame);
+                        detailedSegments = normalizeSegments(liveDraft.rosterSegments); applySeatOrder();
                         matchBelowSixty = liveDraft.belowSixty || {};
                         tempScores = liveDraft.scores || {};
                         tempJokers = liveDraft.jokers || {};
@@ -4037,7 +4205,7 @@
                     } else {
                         entryMode = (season && season.isHistorical) ? 'simple' : 'detailed';
                         detailedOrder = [];
-                        detailedGames = [];
+                        detailedGames = []; detailedSegments = [];
                         matchBelowSixty = {};
                         tempScores = {};
                         tempJokers = {};
@@ -5063,12 +5231,13 @@
                     entryMode = finalLive.entryMode || 'simple';
                     detailedOrder = finalLive.detailedOrder || [];
                     detailedGames = (finalLive.detailedGames || []).map(normalizeGame);
+                    detailedSegments = normalizeSegments(finalLive.rosterSegments); applySeatOrder();
                     matchBelowSixty = finalLive.belowSixty || {};
                     if (!isAdminModalOpen) tempPenalties = { ...(finalLive.penalties || {}) };
                 } else {
                     entryMode = season.isHistorical ? 'simple' : 'detailed';
                     detailedOrder = [];
-                    detailedGames = [];
+                    detailedGames = []; detailedSegments = [];
                     matchBelowSixty = {};
                     if (!isAdminModalOpen) tempPenalties = {};
                 }
@@ -5418,7 +5587,7 @@
             weekday: { label: 'Wochentag', level: 'evening', date: true, opts: () => SB_WEEKDAYS.map((l, i) => ({ v: i, l })), test: (r, vals) => vals.includes(r.weekday) },
             month: { label: 'Monat', level: 'evening', date: true, opts: () => SB_MONTHS.map((l, i) => ({ v: i, l })), test: (r, vals) => vals.includes(r.month) },
             year: { label: 'Jahr', level: 'evening', date: true, opts: f => sbDistinct(f.evenings, r => r.year, true).map(v => ({ v, l: String(v) })), test: (r, vals) => vals.includes(r.year) },
-            season: { label: 'Saison', level: 'evening', opts: f => sbSeasonKeys(f).map(v => ({ v, l: v })), test: (r, vals) => vals.includes(r.seasonKey) },
+            season: { label: 'Saison', level: 'evening', opts: f => sbSeasonKeys(f).map(v => ({ v, l: sbSeasonShort(v) })), test: (r, vals) => vals.includes(r.seasonKey) },
             host: { label: 'Gastgeber', level: 'evening', opts: f => sbDistinct(f.evenings, r => r.host).sort((a, b) => a.localeCompare(b, 'de')).map(v => ({ v, l: v })), test: (r, vals) => vals.includes(r.host) },
             place: { label: 'Platz am Abend', level: 'evening', opts: () => [{ v: '1', l: '1.' }, { v: '2', l: '2.' }, { v: '3', l: '3.' }, { v: '4', l: '4.' }, { v: '5+', l: '5. oder schlechter' }, { v: 'last', l: 'Letzter' }], test: (r, vals) => r.rank !== null && vals.some(v => v === 'last' ? r.isLast : (v === '5+' ? r.rank >= 5 : r.rank === +v)) },
             size: { label: 'Mitspielerzahl', level: 'evening', opts: f => sbDistinct(f.evenings, r => r.n, true).map(v => ({ v, l: String(v) })), test: (r, vals) => vals.includes(r.n) },
@@ -5438,7 +5607,7 @@
             weekday: { label: 'Wochentag', level: 'evening', date: true, keys: r => [r.weekday], label_of: v => SB_WEEKDAYS[v], order: 'key' },
             month: { label: 'Monat', level: 'evening', date: true, keys: r => [r.month], label_of: v => SB_MONTHS[v], order: 'key' },
             year: { label: 'Jahr', level: 'evening', date: true, keys: r => [r.year], label_of: v => String(v), order: 'key' },
-            season: { label: 'Saison', level: 'evening', keys: r => [r.seasonKey], order: 'season' },
+            season: { label: 'Saison', level: 'evening', keys: r => [r.seasonKey], label_of: sbSeasonShort, order: 'season' },
             host: { label: 'Gastgeber', level: 'evening', keys: r => [r.host || '–'], order: 'value' },
             size: { label: 'Mitspielerzahl', level: 'evening', keys: r => [r.n], label_of: v => v + ' Spieler', order: 'key' },
             place: { label: 'Platz am Abend', level: 'evening', keys: r => r.rank === null ? [] : [r.rank], label_of: v => v + '.', order: 'key' },
@@ -5452,6 +5621,11 @@
             rows.forEach(r => { const v = fn(r); if (v !== null && v !== undefined) set.add(v); });
             const arr = [...set];
             return numeric ? arr.sort((a, b) => a - b) : arr;
+        }
+        // Kurzform einer Saison: "Erstes Halbjahr 2018" -> "1/18", "Zweites Halbjahr 2019" -> "2/19"
+        function sbSeasonShort(key) {
+            const m = String(key).match(/(Erstes|Zweites)\s+Halbjahr\s+(\d{4})/);
+            return m ? `${m[1] === 'Erstes' ? 1 : 2}/${m[2].slice(-2)}` : String(key);
         }
         function sbSeasonKeys(f) {
             const keys = sbDistinct(f.evenings, r => r.seasonKey);
@@ -5551,8 +5725,14 @@
             });
 
             // Zeilen, die für diese Kennzahl nicht auswertbar sind (z. B. historische Abende ohne Spieltagspunkte)
-            let unusable = new Set();
-            if (m.need) rows = rows.filter(r => { if (m.need(r)) return true; unusable.add(r.seasonKey + '|' + r.matchId); return false; });
+            // Je Spieler und Abend einmal vermerkt (Grund für den Hinweis unter der Auswertung).
+            let unusable = new Map();
+            if (m.need) rows = rows.filter(r => {
+                if (m.need(r)) return true;
+                const uk = r.player + '|' + r.seasonKey + '|' + r.matchId;
+                if (!unusable.has(uk)) unusable.set(uk, { player: r.player, seasonKey: r.seasonKey, matchId: r.matchId, reason: sbUnusableReason(r, m) });
+                return false;
+            });
 
             const evSet = new Set(rows.map(r => r.seasonKey + '|' + r.matchId));
             const effGroup = (sbState.player === '__all' && sbState.group === 'none') ? SB_GROUPS.player : group;
@@ -5594,7 +5774,21 @@
                 } else groups.sort((a, b) => (a.res.value === null) - (b.res.value === null) || (m.lowerBetter ? a.res.value - b.res.value : b.res.value - a.res.value) || String(a.label).localeCompare(String(b.label), 'de'));
                 result = { groups, total: null };
             }
-            return { m, result, evCount: evSet.size, noDate: noDate.size, unusable: unusable.size, groupKey, isGame, hiddenMin };
+            return { m, result, evCount: evSet.size, noDate: noDate.size, unusable: [...unusable.values()], groupKey, isGame, hiddenMin };
+        }
+
+        // Grund, warum die Wertung eines Spielers an einem Abend für eine Kennzahl nicht verwendet wird.
+        function sbUnusableReason(r, m) {
+            const season = state.seasons[r.seasonKey];
+            const match = season && season.matches && season.matches[r.matchId];
+            if (!match) return '';
+            const isHist = !!season.isHistorical;
+            const needsScore = !!(m.need && m.need({ score: 0, rank: null }));   // Kennzahl braucht Punkte, nicht Platzierung
+            if (isHist && match.pointType === 'platzierung') {
+                return needsScore ? 'historischer Abend nur mit Platzierungspunkten' : 'nicht platziert';
+            }
+            if (!needsScore && isPlayerDisqualifiedInMatch(match, r.player)) return 'unter 60 % Beteiligung';
+            return '';
         }
 
         // Liefert { value, denom, rate } je nach Kennzahl-Typ.
@@ -5674,7 +5868,19 @@
             // Ergebnis
             const ev = sbEvaluate();
             let resultHtml = '';
-            const unusableNote = ev.unusable > 0 ? `<p class="sb-note">${ev.unusable} Abende ohne verwertbare Punkteangabe (z. B. historische Platzierungspunkte) wurden übersprungen.</p>` : '';
+            let unusableNote = '';
+            if (ev.unusable.length > 0) {
+                const u = ev.unusable;
+                const what = u.length === 1 ? '1 Wertung' : `${u.length} Wertungen`;
+                const detail = u.length <= 5
+                    ? ': ' + u.map(x => {
+                        const mt = state.seasons[x.seasonKey] && state.seasons[x.seasonKey].matches[x.matchId];
+                        const d = mt && mt.date ? ` am ${escapeHtml(String(mt.date))}` : '';
+                        return `${escapeHtml(x.player)}${d}${x.reason ? ' (' + escapeHtml(x.reason) + ')' : ''}`;
+                    }).join('; ')
+                    : ' (z. B. unter 60 % Beteiligung oder historische Abende ohne Spieltagspunkte)';
+                unusableNote = `<p class="sb-note">${what} nicht berücksichtigt${detail}.</p>`;
+            }
             const noDateNote = ev.noDate > 0 ? `<p class="sb-note">${ev.noDate} Abende ohne echtes Datum („Alter Abend Nr. …“) wurden übersprungen.</p>` : '';
             const gameNote = isGame ? `<p class="sb-note">Einzelspiel-Auswertungen berücksichtigen nur Abende „Spiel für Spiel“.</p>` : '';
             if (ev.result.groups === null) {
@@ -5692,10 +5898,10 @@
                     if (rateMode) {
                         const rate = g.res.denom ? g.res.value / g.res.denom : null;
                         const rw = rate === null ? 0 : Math.round(rate * 100);
-                        return `<div class="sb-bar"><span class="sb-n">${escapeHtml(g.label)}</span><div class="sb-t"><div class="sb-f" style="width:${rw}%"></div></div><span class="sb-v">${rate === null ? '–' : formatDE(rate * 100, 0) + ' %'} <small>${formatDE(g.res.value)}/${formatDE(g.res.denom || 0)}</small></span></div>`;
+                        return `<div class="sb-bar"><span class="sb-n" title="${escapeHtml(String(g.key))}">${escapeHtml(g.label)}</span><div class="sb-t"><div class="sb-f" style="width:${rw}%"></div></div><span class="sb-v">${rate === null ? '–' : formatDE(rate * 100, 0) + ' %'} <small>${formatDE(g.res.value)}/${formatDE(g.res.denom || 0)}</small></span></div>`;
                     }
                     const sub = m.type === 'count' && g.res.denom ? `<small>/${formatDE(g.res.denom)}</small>` : '';
-                    return `<div class="sb-bar"><span class="sb-n">${escapeHtml(g.label)}</span><div class="sb-t"><div class="sb-f${neg ? ' sb-neg' : ''}" style="width:${w}%"></div></div><span class="sb-v">${sbFormat(m, g.res)} ${sub}</span></div>`;
+                    return `<div class="sb-bar"><span class="sb-n" title="${escapeHtml(String(g.key))}">${escapeHtml(g.label)}</span><div class="sb-t"><div class="sb-f${neg ? ' sb-neg' : ''}" style="width:${w}%"></div></div><span class="sb-v">${sbFormat(m, g.res)} ${sub}</span></div>`;
                 }).join('');
             }
 
@@ -6215,6 +6421,7 @@
                 entryMode = live.entryMode || 'simple';
                 detailedOrder = live.detailedOrder || [];
                 detailedGames = (live.detailedGames || []).map(normalizeGame);
+                detailedSegments = normalizeSegments(live.rosterSegments); applySeatOrder();
                 matchBelowSixty = live.belowSixty || {};
                 tempScores = live.scores || {};
                 tempJokers = live.jokers || {};
@@ -6222,7 +6429,7 @@
             } else {
                 entryMode = (season && season.isHistorical) ? 'simple' : 'detailed';
                 detailedOrder = [];
-                detailedGames = [];
+                detailedGames = []; detailedSegments = [];
                 matchBelowSixty = {};
                 tempScores = {};
                 tempJokers = {};
@@ -6371,10 +6578,11 @@
                 entryMode = 'detailed';
                 detailedOrder = match.order ? [...match.order] : Object.keys(match.scores || {});
                 detailedGames = (match.games || []).map(normalizeGame);
+                detailedSegments = normalizeSegments(match.rosterSegments); applySeatOrder();
             } else {
                 entryMode = 'simple';
                 detailedOrder = [];
-                detailedGames = [];
+                detailedGames = []; detailedSegments = [];
             }
 
             toggleAdminModal(true);
@@ -6424,6 +6632,7 @@
 
                 if (match.mode === 'detailed' && match.games && match.games.length > 0) {
                     detailedGames = match.games.map(normalizeGame);
+                    detailedSegments = normalizeSegments(match.rosterSegments); applySeatOrder();
                     renderDetailedSection();
                 }
 
@@ -6554,6 +6763,7 @@
                     mode: 'detailed',
                     order: detailedOrder,
                     games: detailedGames,
+                    rosterSegments: detailedSegments,
                     scores: currentTotals,
                     belowSixty: matchBelowSixty
                 };
@@ -7304,7 +7514,7 @@
             }
             entryMode = mode;
             detailedOrder = [];
-            detailedGames = [];
+            detailedGames = []; detailedSegments = [];
             editingGameIndex = null;
             matchBelowSixty = {};
             updateLiveDraft();
@@ -7336,17 +7546,21 @@
             }
         }
 
-        async function togglePlayerSelected(name, checked) {
+        async function togglePlayerSelected(name, checked, opts) {
             saveFormToTemp();
-            if (entryMode === 'detailed' && detailedGames.length > 0 && !isPopulatingEditForm) {
+            // keepGames: Aufruf aus dem Spielerwechsel-Dialog – bereits erfasste Spiele bleiben erhalten.
+            const keepGames = !!(opts && opts.keepGames);
+            if (!keepGames && entryMode === 'detailed' && detailedGames.length > 0 && !isPopulatingEditForm) {
                 if (!await showConfirm('Das Ändern der Teilnehmerauswahl löscht die bereits erfassten Einzelspiele für diesen Abend. Fortfahren?')) {
                     const cb = document.getElementById(`check-${name}`);
                     if (cb) cb.checked = !checked;
                     return;
                 }
-                detailedGames = [];
+                detailedGames = []; detailedSegments = [];
                 editingGameIndex = null;
             }
+
+            if (!keepGames && !isPopulatingEditForm && detailedGames.length === 0) detailedSegments = [];
 
             // Jede Änderung der Teilnehmerauswahl macht manuell gesetzte Aussetz-Markierungen
             // hinfällig (auch ohne bereits erfasste Spiele). Sonst bliebe nach dem Abwählen eines
@@ -7426,6 +7640,7 @@
                 }
             });
             detailedOrder = checkedNames;
+            applySeatOrder();
         }
 
         function reorderDetailedPlayers(newOrder) {
@@ -7472,14 +7687,223 @@
         // automatisch mit ihm im Gleichschritt (-1 Position je Spiel, also ebenfalls in
         // Zweierschritten synchron) – nicht um k Positionen, sonst würde die Gruppe unabhängig vom
         // Geber "wegdriften".
-        function computeSittingOut(gameIndex) {
-            const n = detailedOrder.length;
-            const k = n - 4;
-            if (k <= 0) return [];
-            const dealerIdx = gameIndex % n;
+        // Gast-Geber fürs nächste Spiel (Spieler, der gerade gegangen ist und noch ein letztes Mal gibt) oder null.
+        function getNextGuestDealer() {
+            if (!detailedSegments.length || detailedOrder.length < 4 || detailedOrder.length > 7) return null;
+            return walkRoster(detailedOrder, detailedGames, detailedSegments).next.guest || null;
+        }
+
+        // Name des nächsten Gebers – berücksichtigt den Gast-Geber.
+        function getNextDealerName() {
+            const guestName = getNextGuestDealer();
+            if (guestName) return guestName;
+            const idx = getNextDealerIndex(detailedOrder, detailedGames, detailedSegments);
+            return idx >= 0 ? getCurrentRoster()[idx] : null;
+        }
+
+        // Aktuelle Besetzung am Tisch (Sitzreihenfolge). Ohne Spielerwechsel = alle Teilnehmer.
+        function getCurrentRoster() {
+            if (detailedSegments.length) return detailedSegments[detailedSegments.length - 1].order;
+            return detailedOrder;
+        }
+
+        // Sitzreihenfolge ALLER Teilnehmer (auch Gekommene/Gegangene) aus den Besetzungen abgeleitet:
+        // Ein später Gekommener steht dort, wo er sich hingesetzt hat (direkt nach seinem Vorgänger
+        // in der Besetzung), ein Gegangener behält seinen bisherigen Platz.
+        function seatOrderFromSegments() {
             const out = [];
-            for (let i = 0; i < k; i++) out.push(detailedOrder[(dealerIdx - i + n) % n]);
+            detailedSegments.forEach(sg => {
+                sg.order.forEach((n, i) => {
+                    if (out.includes(n)) return;
+                    let pos = 0;
+                    for (let k = i - 1; k >= 0; k--) {
+                        const idx = out.indexOf(sg.order[k]);
+                        if (idx >= 0) { pos = idx + 1; break; }
+                    }
+                    out.splice(pos, 0, n);
+                });
+            });
             return out;
+        }
+
+        // Bringt detailedOrder (alle Teilnehmer) bei Spielerwechseln in die Sitzreihenfolge.
+        function applySeatOrder() {
+            if (!detailedSegments.length) return;
+            const seat = seatOrderFromSegments();
+            detailedOrder = [...seat.filter(n => detailedOrder.includes(n)), ...detailedOrder.filter(n => !seat.includes(n))];
+        }
+
+        // Besetzung, mit der das (bereits gespeicherte) Spiel mit Index gameIdx gespielt wurde.
+        function getRosterForGame(gameIdx) {
+            const target = detailedGames.slice(0, gameIdx).filter(g => g && !g.isRoundMarker).length;
+            const w = walkRoster(detailedOrder, detailedGames, detailedSegments);
+            return (w.info[target] && w.info[target].order) || getCurrentRoster();
+        }
+
+        // Aussetzer fürs nächste Spiel: ab dem Geber rückwärts k = Besetzung - 4 Spieler (siehe oben).
+        // Der Parameter wird nicht mehr benötigt (Geber ergibt sich aus der Rotation inkl. Wechseln).
+        function computeSittingOut() {
+            const roster = getCurrentRoster();
+            const n = roster.length;
+            const k = n - 4;
+            if (k <= 0 || n > 7) return [];
+            if (detailedSegments.length && detailedOrder.length >= 4 && detailedOrder.length <= 7) {
+                const nx = walkRoster(detailedOrder, detailedGames, detailedSegments).next;
+                if (nx.guest) return nx.guestOut.filter(nm => roster.includes(nm));
+            }
+            const dealerIdx = getNextDealerIndex(detailedOrder, detailedGames, detailedSegments);
+            if (dealerIdx < 0) return [];
+            const out = [];
+            for (let i = 0; i < k; i++) out.push(roster[(dealerIdx - i + n) % n]);
+            return out;
+        }
+
+        // --- Dialog "Spielerwechsel" ---
+        let rosterDialogOpen = false;
+
+        function openRosterDialog() {
+            const season = state.currentSeasonKey ? state.seasons[state.currentSeasonKey] : null;
+            if (!season || season.isHistorical || entryMode !== 'detailed') return;
+            if (editingGameIndex !== null) return showToast('Bitte zuerst das Bearbeiten des Spiels beenden.', 'info');
+            const count = detailedGames.filter(g => g && !g.isRoundMarker).length;
+            if (count === 0) return showToast('Vor dem ersten Spiel einfach die Teilnehmer oben anpassen.', 'info');
+            saveFormToTemp();
+            renderRosterDialog();
+            document.getElementById('rosterModal').classList.add('rs-open');
+            lockBodyScroll();
+            rosterDialogOpen = true;
+        }
+
+        function closeRosterDialog() {
+            if (!rosterDialogOpen) return;
+            rosterDialogOpen = false;
+            const m = document.getElementById('rosterModal');
+            if (m) m.classList.remove('rs-open');
+            unlockBodyScroll();
+        }
+
+        function renderRosterDialog() {
+            const body = document.getElementById('rosterModalBody');
+            if (!body) return;
+            const season = state.currentSeasonKey ? state.seasons[state.currentSeasonKey] : null;
+            const roster = getCurrentRoster();
+            const candidates = ((season && season.players) || []).filter(pl => !roster.includes(pl) && (detailedOrder.includes(pl) || detailedOrder.length < 7));
+            const canJoin = roster.length < 7 && candidates.length > 0;
+            const canLeave = roster.length >= 5;
+            const dealer = getNextDealerName();
+            const guestDealer = getNextGuestDealer();
+            const opt = (v, t) => `<option value="${escapeHtml(v)}">${escapeHtml(t || v)}</option>`;
+
+            body.innerHTML = `
+                <div class="rs-h">👥 Spielerwechsel</div>
+                <p class="rs-p">Am Tisch: <b>${roster.map(escapeHtml).join(', ')}</b>${dealer ? `<br>Nächster Geber: <b>${escapeHtml(dealer)}</b> ${guestDealer ? '(gibt noch einmal und geht dann)' : '(bleibt unverändert)'}` : ''}</p>
+                <div class="rs-sec">
+                    <div class="rs-t">➕ Spieler kommt dazu</div>
+                    ${canJoin ? `
+                    <select id="rsJoin" class="rs-sel">${candidates.map(pl => opt(pl, detailedOrder.includes(pl) ? pl + ' (war schon dabei)' : pl)).join('')}</select>
+                    <label class="rs-l">Sitzt rechts neben …</label>
+                    <select id="rsAfter" class="rs-sel">${roster.map((pl, i) => `<option value="${escapeHtml(pl)}"${i === roster.length - 1 ? ' selected' : ''}>${escapeHtml(pl)}</option>`).join('')}</select>
+                    <button type="button" class="rs-btn rs-btn-primary" onclick="doRosterJoin()">Dazunehmen</button>
+                    ` : `<p class="rs-p rs-muted">${roster.length >= 7 ? 'Es sind bereits 7 Spieler am Tisch.' : 'Kein weiterer Spieler der Saison verfügbar.'}</p>`}
+                </div>
+                <div class="rs-sec">
+                    <div class="rs-t">➖ Spieler geht</div>
+                    ${canLeave ? `
+                    <select id="rsLeave" class="rs-sel">${roster.map(pl => opt(pl)).join('')}</select>
+                    <button type="button" class="rs-btn rs-btn-primary" onclick="doRosterLeave()">Gehen lassen</button>
+                    ` : `<p class="rs-p rs-muted">Bei 4 Spielern kann niemand gehen.</p>`}
+                </div>
+                <p class="rs-p rs-muted">Ab dem nächsten Spiel gilt die neue Besetzung, es beginnt eine neue Runde. Wer später kommt oder früher geht, zählt mit seinem Ergebnis für den Abend, aber nur mit den gespielten Spielen. Die 60-%-Regel gilt wie sonst.</p>
+            `;
+        }
+
+        function commitRosterChange(nextRoster) {
+            saveFormToTemp();
+            const count = detailedGames.filter(g => g && !g.isRoundMarker).length;
+            if (!detailedSegments.length) detailedSegments = [{ from: 0, order: [...getCurrentRoster()] }];
+            // Jeder Wechsel bleibt eine eigene Besetzung (auch mehrere ohne Spiel dazwischen),
+            // damit er einzeln rückgängig gemacht werden kann.
+            detailedSegments.push({ from: count, order: [...nextRoster] });
+        }
+
+        // Letzten Wechsel zurücknehmen – nur solange danach noch kein Spiel erfasst wurde.
+        function canUndoRosterChange() {
+            if (detailedSegments.length < 2) return false;
+            const count = detailedGames.filter(g => g && !g.isRoundMarker).length;
+            return detailedSegments[detailedSegments.length - 1].from >= count;
+        }
+
+        function undoRosterChange() {
+            if (!canUndoRosterChange()) return;
+            saveFormToTemp();
+            const last = detailedSegments.pop();
+            const prev = detailedSegments[detailedSegments.length - 1];
+            const text = describeRosterChange(prev.order, last.order);
+            // Wer nur durch diesen Wechsel dazukam, noch keinen Punkteintrag hat und in keiner
+            // verbleibenden Besetzung vorkommt, ist wieder kein Teilnehmer des Abends.
+            const stillIn = new Set();
+            detailedSegments.forEach(sg => sg.order.forEach(n => stillIn.add(n)));
+            const toRemove = last.order.filter(n => !stillIn.has(n) &&
+                detailedGames.every(g => !g || g.isRoundMarker || !g.points || g.points[n] === undefined));
+            if (detailedSegments.length === 1) detailedSegments = [];
+            closeRosterDialog();
+            let pendingToggle = false;
+            toRemove.forEach(n => {
+                const cb = document.getElementById('check-' + n);
+                if (cb && cb.checked) {
+                    cb.checked = false;
+                    togglePlayerSelected(n, false, { keepGames: true });
+                    pendingToggle = true;
+                } else {
+                    detailedOrder = detailedOrder.filter(x => x !== n);
+                }
+            });
+            applySeatOrder();
+            if (!pendingToggle) {
+                updateLiveDraft();
+                render();
+            }
+            showToast('Rückgängig gemacht: ' + text, 'success');
+            setTimeout(announceNextDealer, 150);
+        }
+
+        function doRosterJoin() {
+            const name = (document.getElementById('rsJoin') || {}).value;
+            const after = (document.getElementById('rsAfter') || {}).value;
+            const roster = getCurrentRoster();
+            if (!name || roster.includes(name)) return;
+            if (roster.length >= 7) return showToast('Es sind bereits 7 Spieler am Tisch.', 'error');
+            if (!detailedOrder.includes(name) && detailedOrder.length >= 7) return showToast('Maximal 7 Teilnehmer pro Abend.', 'error');
+            const next = [...roster];
+            const pos = next.indexOf(after);
+            next.splice(pos >= 0 ? pos + 1 : next.length, 0, name);
+            commitRosterChange(next);
+            closeRosterDialog();
+            if (!detailedOrder.includes(name)) detailedOrder.push(name);
+            applySeatOrder();
+            const cb = document.getElementById('check-' + name);
+            if (cb && !cb.checked) {
+                cb.checked = true;
+                togglePlayerSelected(name, true, { keepGames: true });
+            } else {
+                updateLiveDraft();
+                render();
+            }
+            showToast(`${name} ist ab dem nächsten Spiel dabei.`, 'success');
+            setTimeout(announceNextDealer, 150);
+        }
+
+        function doRosterLeave() {
+            const name = (document.getElementById('rsLeave') || {}).value;
+            const roster = getCurrentRoster();
+            if (!name || !roster.includes(name)) return;
+            if (roster.length < 5) return showToast('Bei 4 Spielern kann niemand gehen.', 'error');
+            commitRosterChange(roster.filter(n => n !== name));
+            closeRosterDialog();
+            updateLiveDraft();
+            render();
+            showToast(`${name} ist ab dem nächsten Spiel nicht mehr dabei.`, 'success');
+            setTimeout(announceNextDealer, 150);
         }
 
         // includePenalties: zieht die Regelverstoß-Strafen des laufenden Abends ab (Live-Tabelle,
@@ -7516,24 +7940,132 @@
             autoFillZeroSumInDraft();
         }
 
-        // Erhöht/verringert den Punktwert im Eingabefeld eines Spielers per Klick auf +1/-1,
-        // statt den Wert über die Tastatur eingeben zu müssen. Startet bei 0, falls das Feld leer ist.
-        function adjustGamePoint(name, delta) {
-            const input = document.getElementById('gamepoint-' + name);
-            if (!input) return;
-            const current = parseInt(input.value.trim());
-            input.value = (isNaN(current) ? 0 : current) + delta;
-            autoFillZeroSumInDraft();
+        // ---- Punkte-Zähler (−, Eingabefeld, +) der Spiel-für-Spiel-Eingabe ----
+        // Aktive (nicht aussetzende) Spieler des Formulars in Tischreihenfolge.
+        function getDraftActiveNames() {
+            const rosterNow = editingGameIndex !== null ? getRosterForGame(editingGameIndex) : getCurrentRoster();
+            return rosterNow.filter(name => {
+                const cb = document.getElementById('sitout-' + name);
+                return !(cb && cb.checked);
+            });
+        }
+        // Spieler, bei dem Pflicht- oder Lustsolo markiert ist (höchstens einer), sonst null.
+        function getDraftSoloName(names) {
+            return names.find(n => {
+                const p = document.getElementById('gamepflicht-' + n);
+                const l = document.getElementById('gamelust-' + n);
+                return (p && p.checked) || (l && l.checked);
+            }) || null;
+        }
+        // Eingetragene Werte als Zahl; leeres oder ungültiges Feld = null.
+        function readDraftPoints(names) {
+            const vals = {};
+            names.forEach(n => {
+                const input = document.getElementById('gamepoint-' + n);
+                const raw = input ? input.value.trim() : '';
+                const v = raw === '' ? NaN : parseInt(raw);
+                vals[n] = isNaN(v) ? null : v;
+            });
+            return vals;
+        }
+        // Berechnet die Werte, die die App für leere Felder selbst ergänzen kann:
+        //  - 2 gegen 2: zwei gleiche Werte (≠ 0) -> die zwei anderen Spieler bekommen das Gegenteil.
+        //  - Solo (Solospieler markiert): Der Solospieler hat das Dreifache der Gegner mit umgekehrtem
+        //    Vorzeichen; ein Wert genügt (Solospieler oder ein Gegner).
+        //  - Sind drei Werte eingetragen, ergibt sich der vierte aus der Summe 0.
+        // Gibt { Name: Wert } nur für leere Felder zurück, die sich sicher ergänzen lassen.
+        function computeAutoPoints(names, vals, soloName) {
+            if (names.length !== 4) return {};
+            const touched = names.filter(n => vals[n] !== null);
+            const empty = names.filter(n => vals[n] === null);
+            if (touched.length === 0 || empty.length === 0) return {};
+            const res = {};
+            const sum = touched.reduce((acc, n) => acc + vals[n], 0);
+            if (soloName) {
+                const xs = new Set(touched.map(n => n === soloName ? (vals[n] % 3 === 0 ? -vals[n] / 3 : NaN) : vals[n]));
+                if (xs.size === 1) {
+                    const x = [...xs][0];
+                    if (!isNaN(x) && x !== 0) {
+                        empty.forEach(n => { res[n] = n === soloName ? -3 * x : x; });
+                        return res;
+                    }
+                }
+                if (touched.length === 3) res[empty[0]] = -sum;
+                return res;
+            }
+            if (touched.length === 2 && vals[touched[0]] === vals[touched[1]] && vals[touched[0]] !== 0) {
+                empty.forEach(n => { res[n] = -vals[touched[0]]; });
+                return res;
+            }
+            if (touched.length === 3) res[empty[0]] = -sum;
+            return res;
         }
 
-        // Setzt das Punktefeld auf einen festen Wert (aktuell nur für den 0-Button genutzt),
-        // statt den bestehenden Wert zu verändern.
-        function setGamePointAbsolute(name, value) {
+        // Erhöht/verringert den Punktwert per Klick auf − / +. Bei einem Solo zählt der Solospieler in
+        // Dreierschritten, die Gegner ergeben sich daraus; ein Klick bei einem Gegner verändert den
+        // Solowert entsprechend (Gegner +1 = Solo −3). Leeres Feld startet bei 0.
+        // Gibt false zurück, wenn das Feld nicht mehr existiert (Formular wurde neu gezeichnet).
+        function adjustGamePoint(name, delta) {
             const input = document.getElementById('gamepoint-' + name);
-            if (!input) return;
-            input.value = value;
+            if (!input) return false;
+            const names = getDraftActiveNames();
+            const soloName = getDraftSoloName(names);
+            if (soloName && names.length === 4 && names.includes(name)) {
+                const vals = readDraftPoints(names);
+                const auto = computeAutoPoints(names, vals, soloName);
+                const eff = n => vals[n] !== null ? vals[n] : (auto[n] !== undefined ? auto[n] : null);
+                let cur = eff(soloName);
+                if (cur === null) {
+                    const o = names.find(n => n !== soloName && eff(n) !== null);
+                    cur = o ? -3 * eff(o) : 0;
+                }
+                const dir = name === soloName ? delta : -delta;
+                cur = dir > 0 ? Math.floor(cur / 3) * 3 : Math.ceil(cur / 3) * 3;   // ungültigen Wert auf 3er-Raster ziehen
+                const next = Math.max(-99, Math.min(99, cur + 3 * dir));
+                names.forEach(n => {
+                    const el = document.getElementById('gamepoint-' + n);
+                    if (el) el.value = n === soloName ? String(next) : '';
+                });
+            } else {
+                const current = parseInt(input.value.trim());
+                input.value = Math.max(-99, Math.min(99, (isNaN(current) ? 0 : current) + delta));
+            }
             autoFillZeroSumInDraft();
+            return true;
         }
+        // Gedrückt halten zählt hoch: erst langsam, dann schneller.
+        let ptHoldTimer = null;
+        function ptHoldStop() {
+            if (ptHoldTimer) { clearTimeout(ptHoldTimer); ptHoldTimer = null; }
+        }
+        function ptHoldStart(name, delta, ev) {
+            ptHoldStop();
+            if (ev && ev.button > 0) return;
+            if (!adjustGamePoint(name, delta)) return;
+            let n = 0;
+            const tick = () => {
+                if (!adjustGamePoint(name, delta)) { ptHoldStop(); return; }
+                n++;
+                ptHoldTimer = setTimeout(tick, n > 8 ? 45 : 110);
+            };
+            ptHoldTimer = setTimeout(tick, 450);
+        }
+        // Bedienung per Tastatur (Enter/Leertaste auf dem Button löst click mit detail 0 aus);
+        // Maus/Touch laufen über pointerdown und werden hier nicht doppelt gezählt.
+        function ptClickKey(name, delta, ev) {
+            if (ev && ev.detail === 0) adjustGamePoint(name, delta);
+        }
+        // Enter im Punktefeld springt zum nächsten aktiven Spieler.
+        function ptKeyNext(ev, name) {
+            if (ev.key !== 'Enter') return;
+            ev.preventDefault();
+            const names = getDraftActiveNames();
+            const nx = names[names.indexOf(name) + 1];
+            const el = nx ? document.getElementById('gamepoint-' + nx) : null;
+            if (el) el.focus(); else ev.target.blur();
+        }
+        window.addEventListener('pointerup', ptHoldStop);
+        window.addEventListener('pointercancel', ptHoldStop);
 
         // Pro Spiel kann höchstens eine Person solo spielen. Wird bei einem Spieler Pflicht- oder
         // Lustsolo aktiviert, wird deshalb automatisch sowohl die jeweils andere Solo-Checkbox
@@ -7546,7 +8078,7 @@
         // Auswertung passiert unverändert erst beim Speichern des Spiels.
         function handleSoloCheckboxChange(name, kind) {
             const changedCb = document.getElementById(`game${kind}-${name}`);
-            if (!changedCb || !changedCb.checked) return;
+            if (!changedCb || !changedCb.checked) { autoFillZeroSumInDraft(); return; }
 
             const otherKind = kind === 'pflicht' ? 'lust' : 'pflicht';
             const siblingCb = document.getElementById(`game${otherKind}-${name}`);
@@ -7559,45 +8091,27 @@
                 const lustCb = document.getElementById('gamelust-' + otherName);
                 if (lustCb) lustCb.checked = false;
             });
+            autoFillZeroSumInDraft();
         }
 
-        // Berechnet live den fehlenden vierten Punktwert, sobald drei der vier
-        // aktiven Spieler eine Punktzahl eingetragen haben, und zeigt ihn als
-        // grau hinterlegten Platzhalter-Vorschlag an (wird bei "Spiel speichern"
-        // automatisch übernommen, falls das Feld leer bleibt).
+        // Zeigt live (grau als Platzhalter „+6 (auto)“) die Werte, die die App beim Speichern für leere
+        // Felder selbst ergänzt (Regeln: computeAutoPoints), und färbt die Werte grün/rot.
         function autoFillZeroSumInDraft() {
-            const activeNames = detailedOrder.filter(name => {
-                const cb = document.getElementById('sitout-' + name);
-                return !(cb && cb.checked);
-            });
-            if (activeNames.length !== 4) return;
-
-            let sum = 0;
-            let emptyNames = [];
-
-            activeNames.forEach(name => {
-                const input = document.getElementById('gamepoint-' + name);
+            const names = getDraftActiveNames();
+            if (names.length !== 4) return;
+            const vals = readDraftPoints(names);
+            const auto = computeAutoPoints(names, vals, getDraftSoloName(names));
+            names.forEach(n => {
+                const input = document.getElementById('gamepoint-' + n);
                 if (!input) return;
-                const raw = input.value.trim();
-                if (raw === '') {
-                    emptyNames.push(name);
-                } else {
-                    const val = parseInt(raw);
-                    if (!isNaN(val)) sum += val;
+                const v = vals[n];
+                input.classList.toggle('pt-pos', v !== null && v > 0);
+                input.classList.toggle('pt-neg', v !== null && v < 0);
+                if (v === null) {
+                    const a = auto[n];
+                    input.placeholder = a !== undefined ? `${a > 0 ? '+' : ''}${a} (auto)` : '0';
                 }
             });
-
-            // Platzhalter zunächst zurücksetzen
-            activeNames.forEach(name => {
-                const input = document.getElementById('gamepoint-' + name);
-                if (input && input.value.trim() === '') input.placeholder = '0';
-            });
-
-            if (emptyNames.length === 1) {
-                const suggestion = -sum;
-                const input = document.getElementById('gamepoint-' + emptyNames[0]);
-                if (input) input.placeholder = `${suggestion > 0 ? '+' : ''}${suggestion} (Vorschlag)`;
-            }
         }
 
         // Sagt nach dem Speichern eines Spiels den nächsten Geber per Sprachausgabe des Browsers an.
@@ -7640,8 +8154,7 @@
         function announceNextDealer() {
             try {
                 if (!speechSupported() || !isDealerAnnounceOn()) return;
-                const idx = getNextDealerIndex(detailedOrder, detailedGames);
-                const name = idx >= 0 ? detailedOrder[idx] : null;
+                const name = getNextDealerName();
                 if (!name) return;
                 speakText('Nächster Geber: ' + name);
             } catch (e) { /* Sprachausgabe ist optional – Fehler bewusst ignoriert */ }
@@ -7650,7 +8163,11 @@
         function addGameRound() {
             const isEditing = editingGameIndex !== null;
             const editingGame = isEditing ? detailedGames[editingGameIndex] : null;
-            const suggestedOut = isEditing ? (editingGame.sittingOut || []) : computeSittingOut(getEffectiveRoundStep(detailedGames));
+            // Besetzung dieses Spiels (bei Spielerwechsel evtl. weniger als alle Teilnehmer): Nicht
+            // anwesende Teilnehmer zählen automatisch als "nicht dabei" und tauchen im Spiel nicht auf.
+            const formRoster = isEditing ? getRosterForGame(editingGameIndex) : getCurrentRoster();
+            const absentNames = detailedOrder.filter(n => !formRoster.includes(n));
+            const suggestedOut = [...(isEditing ? (editingGame.sittingOut || []) : computeSittingOut()), ...absentNames];
 
             let points = {};
             let solo = {};
@@ -7700,14 +8217,10 @@
                 }
             }
 
-            // Automatische Nullsummen-Ergänzung: Es muss maximal ein Feld leer bleiben,
-            // die App berechnet dessen Wert dann selbst aus den anderen drei.
+            // Leere Felder ergänzt die App selbst, wenn sich der Wert sicher ergibt (siehe computeAutoPoints):
+            // zwei gleiche Werte bei 2 gegen 2, ein Wert beim Solo oder drei Werte (Summe 0).
             const emptyNames = activeNames.filter(n => rawValues[n] === '');
             const filledNames = activeNames.filter(n => rawValues[n] !== '');
-
-            if (emptyNames.length > 1) {
-                return showToast('Bitte trage mindestens drei der vier Punktzahlen ein – den vierten Wert ergänzt die App automatisch.', 'error');
-            }
 
             filledNames.forEach(n => {
                 const val = parseInt(rawValues[n]);
@@ -7715,11 +8228,18 @@
             });
 
             let autoFilledInfo = null;
-            if (emptyNames.length === 1) {
-                const knownSum = filledNames.reduce((acc, n) => acc + points[n], 0);
-                const auto = -knownSum;
-                points[emptyNames[0]] = auto;
-                autoFilledInfo = { name: emptyNames[0], value: auto };
+            if (emptyNames.length === 4 && !activeNames.some(n => solo[n])) {
+                // Alle Felder leer (Platzhalter „0“) und kein Solo markiert: Nullspiel, einfach speichern.
+                emptyNames.forEach(n => { points[n] = 0; });
+            } else if (emptyNames.length > 0) {
+                const valsForAuto = {};
+                activeNames.forEach(n => { valsForAuto[n] = rawValues[n] === '' ? null : points[n]; });
+                const autoMap = computeAutoPoints(activeNames, valsForAuto, activeNames.find(n => solo[n]) || null);
+                if (emptyNames.some(n => autoMap[n] === undefined)) {
+                    return showToast('Bitte trage mehr Punktzahlen ein: bei 2 gegen 2 zwei gleiche Werte, bei einem Solo den Wert des Solospielers (Solo-Markierung nicht vergessen), sonst mindestens drei Werte. Den Rest ergänzt die App.', 'error');
+                }
+                emptyNames.forEach(n => { points[n] = autoMap[n]; });
+                autoFilledInfo = emptyNames.map(n => ({ name: n, value: autoMap[n] }));
             }
 
             // Nullsummenprüfung als letztes Sicherheitsnetz (sollte durch die Auto-Ergänzung immer erfüllt sein)
@@ -7727,6 +8247,49 @@
             Object.values(points).forEach(v => gameSum += v);
             if (gameSum !== 0) {
                 return showToast(`Die Summe der Punkte für dieses Spiel muss 0 ergeben! Aktuelle Summe: ${gameSum > 0 ? '+' : ''}${formatDE(gameSum)}`, 'error');
+            }
+
+            // Plausibilität: Erlaubt sind nur zwei Muster – 2 gegen 2 (zwei Spieler +x, zwei Spieler −x)
+            // oder ein Solo (drei Spieler x, der vierte −3x). Alles andere, z.B. +4 / +2 / −2 / −4
+            // oder +6 / −6 / 0 / 0, ist nicht möglich.
+            {
+                const sortedP = activeNames.map(n => points[n]).sort((a, b) => a - b);
+                const isTwoVsTwo = sortedP[0] === sortedP[1] && sortedP[2] === sortedP[3] && sortedP[0] === -sortedP[3];
+                const isSoloPattern = activeNames.some(n => {
+                    const o = activeNames.filter(x => x !== n).map(x => points[x]);
+                    return o[0] !== 0 && o.every(v => v === o[0]) && points[n] === -3 * o[0];
+                });
+                if (!isTwoVsTwo && !isSoloPattern) {
+                    const fmt = v => (v > 0 ? '+' : '') + formatDE(v);
+                    return showToast(`Die Punkte (${activeNames.map(n => fmt(points[n])).join(' / ')}) sind nicht möglich: Erlaubt sind 2 gegen 2 (z.B. +3 / +3 / −3 / −3) oder ein Solo (z.B. +9 / −3 / −3 / −3).`, 'error');
+                }
+            }
+
+            // Solo-Plausibilität: Spielen drei Spieler zusammen (jeweils gleiche Punktzahl) und der
+            // vierte hat das Dreifache mit umgekehrtem Vorzeichen, kann das nur ein Solo sein. Dann
+            // muss beim Solospieler (dem „Einzelnen“) Pflicht- oder Lustsolo markiert sein.
+            {
+                const vals = activeNames.map(n => points[n]);
+                const odd = activeNames.find(n => {
+                    const others = activeNames.filter(o => o !== n).map(o => points[o]);
+                    return others[0] !== 0 && others.every(v => v === others[0]) && points[n] === -3 * others[0];
+                });
+                if (odd && !solo[odd]) {
+                    const fmt = v => (v > 0 ? '+' : '') + formatDE(v);
+                    return showToast(`Die Punkte (${vals.map(fmt).join(' / ')}) passen zu einem Solo von ${escapeHtml(odd)}. Bitte bei ${escapeHtml(odd)} Pflicht- oder Lustsolo markieren.`, 'error');
+                }
+            }
+
+            // Gegenrichtung: Sehen die Punkte nach 2 gegen 2 aus (zwei Spieler +x, zwei Spieler −x),
+            // ist das kein Solo – dann darf bei keinem Spieler Pflicht-/Lustsolo markiert sein.
+            {
+                const sorted = activeNames.map(n => points[n]).sort((a, b) => a - b);
+                const twoVsTwo = sorted[3] !== 0 && sorted[0] === sorted[1] && sorted[2] === sorted[3] && sorted[0] === -sorted[3];
+                const marked = activeNames.filter(n => solo[n]);
+                if (twoVsTwo && marked.length > 0) {
+                    const fmt = v => (v > 0 ? '+' : '') + formatDE(v);
+                    return showToast(`Die Punkte (${activeNames.map(n => fmt(points[n])).join(' / ')}) sehen nach 2 gegen 2 aus – das ist kein Solo. Bitte die Solo-Markierung bei ${marked.map(escapeHtml).join(' und ')} entfernen.`, 'error');
+                }
             }
 
             const gameData = {
@@ -7743,7 +8306,7 @@
                 editingGameIndex = null;
                 showToast('Spiel aktualisiert.', 'success');
             } else {
-                const info = autoFilledInfo ? ` (${autoFilledInfo.name}: ${autoFilledInfo.value > 0 ? '+' : ''}${formatDE(autoFilledInfo.value)} automatisch ergänzt)` : '';
+                const info = autoFilledInfo ? ` (${autoFilledInfo.map(a => `${escapeHtml(a.name)}: ${a.value > 0 ? '+' : ''}${formatDE(a.value)}`).join(', ')} automatisch ergänzt)` : '';
                 showToast(`Spiel gespeichert${info}.`, 'success');
                 detailedGames.push(gameData);
             }
@@ -7766,7 +8329,10 @@
             } else if (editingGameIndex !== null && index < editingGameIndex) {
                 editingGameIndex--;
             }
+            const delIdxGamesOnly = detailedGames.slice(0, index).filter(g => g && !g.isRoundMarker).length;
             detailedGames.splice(index, 1);
+            detailedSegments.forEach((sg, i) => { if (i > 0 && sg.from > delIdxGamesOnly) sg.from--; });
+            if (detailedGames.filter(g => g && !g.isRoundMarker).length === 0) detailedSegments = [];
             resetCustomSitouts();
             saveFormToTemp();
             updateLiveDraft();
@@ -7891,10 +8457,11 @@
             const nextGameIndex = detailedGames.filter(g => !g.isRoundMarker).length;
             const isEditing = editingGameIndex !== null;
             const editingGame = isEditing ? detailedGames[editingGameIndex] : null;
-            const suggestedOut = isEditing ? (editingGame.sittingOut || []) : computeSittingOut(getEffectiveRoundStep(detailedGames));
-            const nextDealerIdx = isEditing ? -1 : getNextDealerIndex(detailedOrder, detailedGames);
+            const formRoster = isEditing ? getRosterForGame(editingGameIndex) : getCurrentRoster();
+            const suggestedOut = isEditing ? (editingGame.sittingOut || []) : computeSittingOut();
+            const nextDealerIdx = isEditing ? -1 : getNextDealerIndex(detailedOrder, detailedGames, detailedSegments);
 
-            const processedGames = processGamesList(detailedOrder, detailedGames);
+            const processedGames = processGamesList(detailedOrder, detailedGames, detailedSegments);
 
             // Fortlaufende Spielnummer VOR der Umkehrung vergeben, damit sie unabhängig von der
             // Anzeige-Reihenfolge stabil die tatsächliche chronologische Position im Abend zeigt
@@ -7935,10 +8502,17 @@
             const actualGamesCount = detailedGames.filter(g => g && !g.isRoundMarker).length;
             const gamesListHtml = actualGamesCount === 0 ? '<p class="text-xs text-gray-400 italic">Noch keine Spiele erfasst.</p>' : displayGames.map((g, idx) => {
                 if (g.isRoundMarker) {
+                    const notes = (g.rosterNotes && g.rosterNotes.length) ? g.rosterNotes : (g.rosterNote ? [g.rosterNote] : []);
+                    const undoable = g.isVirtualPlaceholder && notes.length > 0 && canUndoRosterChange() && !isEditing;
                     return `
                         <div class="flex items-center justify-between bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 rounded-lg p-2 text-xs text-indigo-900 dark:text-indigo-300 font-bold">
                             <span class="flex items-center gap-1">Runde ${g.roundNumber}</span>
                         </div>
+                        ${notes.slice().reverse().map((nt, ni) => `
+                        <div class="flex items-center justify-between gap-2 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 rounded-lg px-2 py-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                            <span>${escapeHtml(nt)}</span>
+                            ${(undoable && ni === 0) ? `<button type="button" onclick="undoRosterChange()" class="ann-btn" title="Letzten Spielerwechsel rückgängig machen">↩ Rückgängig</button>` : ''}
+                        </div>`).join('')}
                     `;
                 }
                 const originalIdx = (detailedOrder.length >= 4 && detailedOrder.length <= 7) ? g._indexInGamesOnly : idx;
@@ -7954,7 +8528,7 @@
                             </span>
                         </div>
                         <div class="flex flex-wrap gap-1">
-                            ${detailedOrder.map(name => {
+                            ${detailedOrder.filter(n => !g._present || g._present.includes(n)).map(name => {
                                 if (g.points[name] === undefined) {
                                     return `<span class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 border border-gray-200 dark:border-slate-700">${escapeHtml(name)} (aus)</span>`;
                                 }
@@ -7996,22 +8570,26 @@
 
             const newRoundHtml = `
                 <div id="gameEntryForm" class="${formAccent.wrap} border rounded-xl p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center justify-between gap-2 ann-head">
                         <p class="text-xs font-bold ${formAccent.title}">${isEditing ? `✏️ Spiel ${editingDisplayNumber || ''} bearbeiten` : `➕ Spiel ${nextGameIndex + 1} erfassen`}</p>
-                        ${speechSupported() ? `<button type="button" id="dealerAnnounceBtn" class="ann-btn${isDealerAnnounceOn() ? '' : ' ann-off'}" onclick="toggleDealerAnnounce()">${dealerAnnounceBtnLabel()}</button>` : ''}
+                        <span class="ann-row">
+                            ${(!isEditing && nextGameIndex > 0) ? `<button type="button" id="rosterBtn" class="ann-btn" onclick="openRosterDialog()">👥 Spielerwechsel</button>` : ''}
+                            ${speechSupported() ? `<button type="button" id="dealerAnnounceBtn" class="ann-btn${isDealerAnnounceOn() ? '' : ' ann-off'}" onclick="toggleDealerAnnounce()">${dealerAnnounceBtnLabel()}</button>` : ''}
+                        </span>
                     </div>
-                    ${detailedOrder.length > 4 ? `<p class="text-[10px] ${formAccent.hint}">„Aussetzen“ ist nach Reihenfolge vorgeschlagen, kann aber angepasst werden. Es müssen genau 4 Spieler aktiv sein.</p>` : ''}
+                    ${(!isEditing && getNextGuestDealer()) ? `<p class="text-[10px] font-semibold ${formAccent.hint}">🃏 Geber: ${escapeHtml(getNextGuestDealer())} gibt noch einmal und geht danach. ${getCurrentRoster().length === 4 ? 'Es spielen alle vier.' : 'Aussetzer nach Reihenfolge vorgeschlagen.'}</p>` : ''}
+                    ${formRoster.length > 4 ? `<p class="text-[10px] ${formAccent.hint}">„Aussetzen“ ist nach Reihenfolge vorgeschlagen, kann aber angepasst werden. Es müssen genau 4 Spieler aktiv sein.</p>` : ''}
                     <div class="space-y-2">
-                        ${detailedOrder.map(name => {
+                        ${formRoster.map(name => {
                             // Für das aktuell neu einzutragende Spiel hat eine manuelle Aussetz-Abweichung
                             // des Admins (tempCustomSitouts) Vorrang vor dem berechneten Rotationsvorschlag –
                             // sonst würde jeder Re-Render (z.B. durch ein Hintergrund-Update) die manuelle
                             // Auswahl mitten in der Eingabe wieder verwerfen. Beim Bearbeiten eines bereits
                             // gespeicherten Spiels (isEditing) gilt weiterhin dessen fixierte sittingOut-Liste.
-                            const isOut = (!isEditing && detailedOrder.length > 4 && tempCustomSitouts.hasOwnProperty(name))
+                            const isOut = (!isEditing && formRoster.length > 4 && tempCustomSitouts.hasOwnProperty(name))
                                 ? tempCustomSitouts[name]
                                 : suggestedOut.includes(name);
-                            const isNextDealer = (!isEditing && detailedOrder.length >= 4 && detailedOrder.length <= 7 && detailedOrder.indexOf(name) === nextDealerIdx);
+                            const isNextDealer = (!isEditing && formRoster.length >= 4 && formRoster.length <= 7 && formRoster.indexOf(name) === nextDealerIdx);
                             const prefillPoint = (isEditing && editingGame.points && editingGame.points[name] !== undefined) ? editingGame.points[name] : null;
                             const prefillSoloKind = (isEditing && editingGame.soloKind) ? editingGame.soloKind[name] : null;
                             const prefillAnsage = !!(isEditing && editingGame.ansage && editingGame.ansage[name]);
@@ -8028,22 +8606,17 @@
                                             🃏 Geber
                                         </span>
                                         ` : ''}
-                                        ${detailedOrder.length > 4 ? `
+                                        ${formRoster.length > 4 ? `
                                         <label class="ec ec-out ec-sm">
                                             <input type="checkbox" class="ec-in" id="sitout-${escapeHtml(name)}" ${isOut ? 'checked' : ''} onchange="toggleSittingOutInDraft('${escapeHtml(escapeJsString(name))}')"><span class="ec-t">aussetzen</span>
                                         </label>
                                         ` : `<input type="checkbox" id="sitout-${escapeHtml(name)}" class="hidden">`}
                                     </div>
                                     <span id="gamepointwrap-${escapeHtml(name)}" class="${isOut ? 'hidden' : ''} block space-y-1.5">
-                                        <input type="number" id="gamepoint-${escapeHtml(name)}" value="${prefillPoint !== null ? prefillPoint : ''}" oninput="autoFillZeroSumInDraft()" placeholder="0" class="w-full border border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded p-1 text-xs text-right bg-white">
-                                        <div class="grid grid-cols-7 gap-1">
-                                            <button type="button" onclick="adjustGamePoint('${escapeHtml(escapeJsString(name))}', -3)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">−3</button>
-                                            <button type="button" onclick="adjustGamePoint('${escapeHtml(escapeJsString(name))}', -2)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">−2</button>
-                                            <button type="button" onclick="adjustGamePoint('${escapeHtml(escapeJsString(name))}', -1)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">−1</button>
-                                            <button type="button" onclick="setGamePointAbsolute('${escapeHtml(escapeJsString(name))}', 0)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">0</button>
-                                            <button type="button" onclick="adjustGamePoint('${escapeHtml(escapeJsString(name))}', 1)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">+1</button>
-                                            <button type="button" onclick="adjustGamePoint('${escapeHtml(escapeJsString(name))}', 2)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">+2</button>
-                                            <button type="button" onclick="adjustGamePoint('${escapeHtml(escapeJsString(name))}', 3)" class="text-sm font-bold py-2.5 rounded border border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-700 dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 active:bg-gray-200 dark:active:bg-slate-600 transition cursor-pointer">+3</button>
+                                        <div class="pt-row">
+                                            <button type="button" class="pt-btn pt-minus" aria-label="${escapeHtml(name)} minus" onpointerdown="ptHoldStart('${escapeHtml(escapeJsString(name))}', -1, event)" onpointerup="ptHoldStop()" onpointerleave="ptHoldStop()" onpointercancel="ptHoldStop()" oncontextmenu="return false" onclick="ptClickKey('${escapeHtml(escapeJsString(name))}', -1, event)">−</button>
+                                            <input type="number" id="gamepoint-${escapeHtml(name)}" value="${prefillPoint !== null ? prefillPoint : ''}" aria-label="Punkte ${escapeHtml(name)}" enterkeyhint="next" onfocus="this.select()" onkeydown="ptKeyNext(event, '${escapeHtml(escapeJsString(name))}')" oninput="autoFillZeroSumInDraft()" placeholder="0" class="pt-in ${prefillPoint > 0 ? 'pt-pos' : (prefillPoint < 0 ? 'pt-neg' : '')}">
+                                            <button type="button" class="pt-btn pt-plus" aria-label="${escapeHtml(name)} plus" onpointerdown="ptHoldStart('${escapeHtml(escapeJsString(name))}', 1, event)" onpointerup="ptHoldStop()" onpointerleave="ptHoldStop()" onpointercancel="ptHoldStop()" oncontextmenu="return false" onclick="ptClickKey('${escapeHtml(escapeJsString(name))}', 1, event)">+</button>
                                         </div>
                                     </span>
                                     <div id="gamesolowrap-${escapeHtml(name)}" class="${isOut ? 'hidden' : ''} grid grid-cols-3 gap-1">
@@ -8164,7 +8737,7 @@
             editingMatchId = null;
             entryMode = (season && season.isHistorical) ? 'simple' : 'detailed';
             detailedOrder = [];
-            detailedGames = [];
+            detailedGames = []; detailedSegments = [];
             tempScores = {};
             tempJokers = {};
             tempPenalties = {};
@@ -8277,6 +8850,7 @@
             const useDetailedMode = entryMode === 'detailed' && !season.isHistorical;
             let detailedGamesForSave = null;
             let detailedOrderForSave = null;
+            let detailedSegmentsForSave = null;
 
             if (useDetailedMode) {
                 if (detailedOrder.length === 0) return showToast("Bitte wähle mindestens 4 Teilnehmer aus!", 'error');
@@ -8293,6 +8867,7 @@
 
                 detailedGamesForSave = detailedGames.map(normalizeGame);
                 detailedOrderForSave = detailedOrder;
+                detailedSegmentsForSave = detailedSegments.length ? detailedSegments.map(sg => ({ from: sg.from, order: [...sg.order] })) : null;
             } else {
                 const seasonPlayers = season.players || [];
                 seasonPlayers.forEach(name => {
@@ -8386,7 +8961,8 @@
                 mode: useDetailedMode ? 'detailed' : 'simple',
                 pointType: season.isHistorical ? matchPointType : 'spieltag',
                 ...(Object.keys(matchPenalties).length > 0 ? { penalties: matchPenalties } : {}),
-                ...(useDetailedMode ? { order: detailedOrderForSave, games: detailedGamesForSave } : {})
+                ...(useDetailedMode ? { order: detailedOrderForSave, games: detailedGamesForSave } : {}),
+                ...(useDetailedMode && detailedSegmentsForSave ? { rosterSegments: detailedSegmentsForSave } : {})
             };
 
             // Live-Entwurf aus dem In-Memory-Zustand entfernen, damit der anschließende
@@ -8433,7 +9009,7 @@
             document.getElementById('saveMatchBtn').textContent = "Abend speichern";
             entryMode = season.isHistorical ? 'simple' : 'detailed';
             detailedOrder = [];
-            detailedGames = [];
+            detailedGames = []; detailedSegments = [];
             editingGameIndex = null;
             tempScores = {};
             tempJokers = {};
@@ -9150,7 +9726,7 @@
                 tableRowsHtml += `</tr>`;
 
                 // 3. Chronologische Einzelspiele darunter anhängen
-                const processedLiveGames = processGamesList(detailedOrder, detailedGames);
+                const processedLiveGames = processGamesList(detailedOrder, detailedGames, detailedSegments);
                 let liveGameNumber = 1;
 
                 processedLiveGames.forEach((g) => {
@@ -9159,7 +9735,7 @@
                         tableRowsHtml += `
                             <tr class="bg-indigo-50 dark:bg-indigo-950/20 border-y border-indigo-100 dark:border-indigo-900/40">
                                 <td colspan="${colSpan}" class="p-2 text-center text-indigo-900 dark:text-indigo-300 text-[10px] font-black uppercase tracking-widest">
-                                    Runde ${g.roundNumber}
+                                    Runde ${g.roundNumber}${g.rosterNote ? ' · ' + escapeHtml(g.rosterNote) : ''}
                                 </td>
                             </tr>`;
                         return;
@@ -9173,7 +9749,10 @@
                             </td>`;
 
                     detailedOrder.forEach(name => {
-                        if (g.points[name] === undefined) {
+                        if (g._present && !g._present.includes(name)) {
+                            // nicht am Tisch (noch nicht da / schon gegangen): schraffiert statt Strich
+                            tableRowsHtml += `<td class="lt-cell lt-absent border-r border-amber-100/40" title="${escapeHtml(name)} war bei diesem Spiel nicht am Tisch"></td>`;
+                        } else if (g.points[name] === undefined) {
                             tableRowsHtml += `<td class="lt-cell${g._dealerName === name ? ' lt-dealer' : ''} text-center text-gray-300 dark:text-slate-600 italic bg-gray-50/50 dark:bg-slate-800/30 border-r border-amber-100/40 align-top">-</td>`;
                         } else {
                             const val = g.points[name];
@@ -9680,13 +10259,13 @@
                                         // "Runde X" bevor das erste Spiel eingetragen ist), aber hier im bereits
                                         // gespeicherten, abgeschlossenen Spielverlauf überflüssig: gibt keine "nächste
                                         // Runde" mehr, also auch keinen Marker dafür ohne folgende Spiele.
-                                        const processedHistGames = processGamesList(order, match.games).filter(g => !g.isVirtualPlaceholder);
+                                        const processedHistGames = processGamesList(order, match.games, normalizeSegments(match.rosterSegments)).filter(g => !g.isVirtualPlaceholder);
                                         return processedHistGames.map((g, idx) => {
                                             if (g.isRoundMarker) {
                                                 return `
                                                 <div class="relative flex py-1.5 items-center">
                                                     <div class="flex-grow border-t border-indigo-200 dark:border-indigo-950"></div>
-                                                    <span class="flex-shrink mx-3 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/60 shadow-sm">Runde ${g.roundNumber}</span>
+                                                    <span class="flex-shrink mx-3 text-indigo-700 dark:text-indigo-300 text-[9px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded border border-indigo-100 dark:border-indigo-900/60 shadow-sm">Runde ${g.roundNumber}${g.rosterNote ? ' · ' + escapeHtml(g.rosterNote) : ''}</span>
                                                     <div class="flex-grow border-t border-indigo-200 dark:border-indigo-950"></div>
                                                 </div>`;
                                             }
@@ -9695,7 +10274,7 @@
                                                 <div class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded p-1.5 text-[10px] flex flex-wrap items-center justify-between gap-1.5">
                                                     <div class="flex flex-wrap items-center gap-1.5 text-left">
                                                         <span class="font-bold text-gray-500 dark:text-slate-400 shrink-0">Spiel ${gameNum}:</span>
-                                                        ${order.map(pName => {
+                                                        ${order.filter(pn => !g._present || g._present.includes(pn)).map(pName => {
                                                             if (!gm.points || gm.points[pName] === undefined) return `<span class="text-gray-400 dark:text-slate-600">${escapeHtml(pName)} (aus)</span>`;
                                                             const v = gm.points[pName];
                                                             const extras = [];
