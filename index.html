@@ -536,17 +536,18 @@
                 position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
                 display: flex; align-items: center; gap: 6px;
                 padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-                background: #ffffff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 14px rgba(15, 23, 42, .08);
+                background: #e6edf5; border-top: 1px solid #94a3b8; box-shadow: 0 -8px 22px rgba(15, 23, 42, .20);
             }
             body:has(#appContent.hidden) #bottomNav { display: none; }
             #resumeBar { display: none !important; }
             #adminOpenBtn { display: none !important; }
             body:not(:has(#appContent.hidden)) { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
         }
-        #bottomNav .bn-item { flex: none; width: 62px; height: 56px; border: 0; border-radius: 12px; background: transparent; color: #64748b;
+        #bottomNav .bn-item { position: relative; flex: none; width: 62px; height: 56px; border: 0; border-radius: 12px; background: transparent; color: #475569;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         #bottomNav .bn-item .bn-ic { font-size: 18px; line-height: 1; }
-        #bottomNav .bn-item.bn-active { background: #e3eef7; color: #1f6fa8; }
+        #bottomNav .bn-item.bn-active { background: #ffffff; color: #1f6fa8; font-weight: 700; }
+        #bottomNav .bn-item.bn-active::before { content: ""; position: absolute; top: 0; left: 14px; right: 14px; border-top: 3px solid #1f6fa8; border-radius: 0 0 3px 3px; }
         #bottomNav .bn-main { flex: 1 1 auto; min-width: 0; height: 52px; border: 0; border-radius: 14px; background: #1f6fa8; color: #fff;
             font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap; }
         #bottomNav .bn-main.bn-live { background: #d97706; }
@@ -554,9 +555,10 @@
         #bottomNav .bn-main.bn-locked { background: #64748b; }
         #bottomNav .bn-main:disabled { background: #94a3b8; cursor: not-allowed; }
         #bottomNav button:focus-visible { outline: 2px solid #1f6fa8; outline-offset: 2px; }
-        .dark #bottomNav { background: #1a212b; border-top-color: #2a3341; box-shadow: 0 -4px 14px rgba(0, 0, 0, .35); }
-        .dark #bottomNav .bn-item { color: #9aa6b6; }
-        .dark #bottomNav .bn-item.bn-active { background: #1d2837; color: #8db6e0; }
+        .dark #bottomNav { background: #2b3648; border-top-color: #5b6b83; box-shadow: 0 -8px 22px rgba(0, 0, 0, .55); }
+        .dark #bottomNav .bn-item { color: #b4c0d0; }
+        .dark #bottomNav .bn-item.bn-active { background: #16202e; color: #8db6e0; }
+        .dark #bottomNav .bn-item.bn-active::before { border-top-color: #8db6e0; }
         .dark #bottomNav .bn-main { background: #4f86bf; color: #0b1118; }
         .dark #bottomNav .bn-main.bn-live { background: #f59e0b; color: #1c1917; }
         .dark #bottomNav .bn-main.bn-live::before { background: #1c1917; }
