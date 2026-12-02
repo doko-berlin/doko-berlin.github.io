@@ -526,6 +526,42 @@
         .dark #resumeBar.rb-locked .rb-go { background: #1e293b; color: #cbd5e1; }
         body.has-resume-bar { padding-bottom: 88px; }
 
+        /* Untere Schnellnavigation (nur Handy-Breiten, siehe updateBottomNav): drei Sprungziele
+           plus Hauptaktion "Abend eintragen" bzw. "Weiter: Spiel N". Ersetzt dort die schwebende
+           Leiste #resumeBar und den Kopfzeilen-Button. */
+        #bottomNav { display: none; }
+        [id^="sec-"] { scroll-margin-top: 8px; }
+        @media (max-width: 767px) {
+            #bottomNav {
+                position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+                display: flex; align-items: center; gap: 6px;
+                padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+                background: #ffffff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 14px rgba(15, 23, 42, .08);
+            }
+            body:has(#appContent.hidden) #bottomNav { display: none; }
+            #resumeBar { display: none !important; }
+            #adminOpenBtn { display: none !important; }
+            body:not(:has(#appContent.hidden)) { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+        }
+        #bottomNav .bn-item { flex: none; width: 62px; height: 56px; border: 0; border-radius: 12px; background: transparent; color: #64748b;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        #bottomNav .bn-item .bn-ic { font-size: 18px; line-height: 1; }
+        #bottomNav .bn-item.bn-active { background: #e3eef7; color: #1f6fa8; }
+        #bottomNav .bn-main { flex: 1 1 auto; min-width: 0; height: 52px; border: 0; border-radius: 14px; background: #1f6fa8; color: #fff;
+            font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+        #bottomNav .bn-main.bn-live { background: #d97706; }
+        #bottomNav .bn-main.bn-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; flex: none; }
+        #bottomNav .bn-main.bn-locked { background: #64748b; }
+        #bottomNav .bn-main:disabled { background: #94a3b8; cursor: not-allowed; }
+        #bottomNav button:focus-visible { outline: 2px solid #1f6fa8; outline-offset: 2px; }
+        .dark #bottomNav { background: #1a212b; border-top-color: #2a3341; box-shadow: 0 -4px 14px rgba(0, 0, 0, .35); }
+        .dark #bottomNav .bn-item { color: #9aa6b6; }
+        .dark #bottomNav .bn-item.bn-active { background: #1d2837; color: #8db6e0; }
+        .dark #bottomNav .bn-main { background: #4f86bf; color: #0b1118; }
+        .dark #bottomNav .bn-main.bn-live { background: #f59e0b; color: #1c1917; }
+        .dark #bottomNav .bn-main.bn-live::before { background: #1c1917; }
+        .dark #bottomNav .bn-main.bn-locked { background: #475569; color: #e2e8f0; }
+
         /* Eingeklappte Zusammenfassung des Eingabebereichs (Spiel für Spiel, sobald Spiele erfasst
            sind): Datum, Gastgeber, Teilnehmer und SoG-Chips in einer kompakten Karte. */
         .es-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 10px; }
@@ -557,6 +593,23 @@
            Handling erhalten, wird aber visuell versteckt – der Zustand zeigt sich rein über die
            sog-chip-on-Klasse (siehe onchange-Handler am Element).
         */
+        /* Spielerauswahl: ganze Zeile ist die Schaltfläche (Checkbox bleibt als unsichtbares Element erhalten) */
+        .pw-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 16px; font-weight: 600; cursor: pointer; flex: 1 1 auto; min-width: 0; -webkit-tap-highlight-color: transparent; }
+        .pw-row input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+        .pw-row .pw-dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 700; }
+        .pw-row .pw-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pw-row:has(input:checked) { background: #eff6ff; border-color: #4f86bf; }
+        .pw-row:has(input:checked) .pw-dot { background: #4f86bf; border-color: #4f86bf; }
+        .pw-row:has(input:checked) .pw-dot::after { content: "✓"; }
+        .pw-row:not(:has(input:checked)) { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; font-weight: 500; }
+        .pw-row:has(input:focus-visible) { outline: 2px solid #8db6e0; outline-offset: 2px; }
+        .dark .pw-row { background: #1a212b; border-color: #2a3341; color: #e8ecf2; }
+        .dark .pw-row .pw-dot { border-color: #3a4556; }
+        .dark .pw-row:has(input:checked) { background: #1d2837; border-color: #4f86bf; }
+        .dark .pw-row:has(input:checked) .pw-dot { background: #4f86bf; border-color: #4f86bf; color: #0b1118; }
+        .dark .pw-row:not(:has(input:checked)) { background: #141a22; border-color: #232b37; color: #6b7686; }
+        .pw-row + .sog-chip { flex: none; min-height: 48px; padding: 0 14px; font-size: 12px; border-radius: 12px; }
+        .pw-drag { flex: none; width: 36px; min-height: 48px; display: flex; align-items: center; justify-content: center; }
         .sog-chip {
             display: inline-flex;
             align-items: center;
@@ -762,17 +815,37 @@
             <h2 class="text-2xl font-bold mb-4 text-steel-800 dark:text-steel-400 border-b dark:border-slate-700 pb-2 flex items-center gap-2">✨ Changelog (What's new?)</h2>
             <div class="space-y-4 max-h-96 overflow-y-auto pr-1">
 
-                <!-- Version 2.6 -->
+                <!-- Version 2.7 -->
                 <div class="border-l-2 border-steel-500 pl-3 py-1">
                     <div class="flex justify-between items-center">
-                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 2.6</span>
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 2.7</span>
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">02.12.2026</span>
+                    </div>
+                    <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
+                        <li><strong>Schnellnavigation:</strong> Auf dem Handy führt eine untere Leiste zu Tabelle, Verlauf und Statistik.</li>
+                        <li><strong>Abend eintragen:</strong> Der Button wurde in die untere Leiste verschoben.</li>
+                        <li><strong>Geschwindigkeit:</strong> Blitztabelle, Eingabebereich und Spielverlauf reagieren deutlich schneller.</li>
+                        <li><strong>Spielerauswahl:</strong> Die ganze Zeile ist antippbar. Mitspieler sind hell hervorgehoben. SoG und Sortiergriff sitzen in derselben Zeile.</li>
+                        <li><strong>Speichern:</strong> „Abend gespeichert“ erscheint erst nach Bestätigung durch die Cloud.</li>
+                        <li><strong>Nullspiel:</strong> Ohne Punkteeingabe speicherbar.</li>
+                        <li><strong>Gastgeber:</strong> Wird er gewählt, ist er automatisch Mitspieler.</li>
+                        <li><strong>Datum:</strong> Der Abend startet mit dem heutigen Datum.</li>
+                        <li><strong>Ewige Rekorde:</strong> Dreamteam (10 gemeinsame Spiele), Festung (3 Heimabende), Solo-Champion (5 Soli oder 50 Spiele) und Ansage-Guru (10 Ansagen oder 50 Spiele) werden erst ab dieser Mindestbasis gewertet.</li>
+                        <li><strong>Spielerwechsel-Dialog:</strong> Die Zurück-Taste schließt ihn jetzt wie die anderen Fenster.</li>
+                    </ul>
+                </div>
+
+                <!-- Version 2.6 -->
+                <div class="border-l-2 border-slate-300 dark:border-slate-700 pl-3 py-1">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-600 dark:text-slate-300">Version 2.6</span>
                         <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">29.11.2026</span>
                     </div>
                     <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
                         <li><strong>Spielerwechsel im Eingabebereich:</strong> Während eines Abends kann ein Spieler dazukommen oder gehen, auch mehrfach. Nicht anwesende Spieler sind in der Live-Tabelle schraffiert.</li>
                         <li><strong>Punkte-Zähler:</strong> Die Punkte werden mit „−“ und „+“ eingetragen, gedrückt halten zählt hoch. Bei 2 gegen 2 und bei einem Solo ergänzt die App die Gegenseite selbst.</li>
-                        <li><strong>Prüfung der Punkte:</strong> Beim Speichern werden nur noch erreichbare Punktmuster akzeptiert (2 gegen 2 oder Solo). Ein Solo muss beim Solospieler markiert sein.</li>
-                        <li><strong>Statistik-Baukasten:</strong> Saisons erscheinen als „1/18“, „2/18“ usw.</li>
+                        <li><strong>Prüfung der Punkte:</strong> Beim Speichern werden nur noch erreichbare Punktmuster akzeptiert (2 gegen 2 oder Solo).</li>
+                        <li><strong>Statistik-Baukasten:</strong> Saisons erscheinen als „H1/18“, „H2/18“ usw.</li>
                     </ul>
                 </div>
 
@@ -1351,7 +1424,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-600 dark:text-slate-400 mb-1">🏠 Gastgeber:</label>
-                                <select id="matchHostSelect" onchange="updateLiveDraft()" class="w-full bg-white dark:bg-slate-800 dark:text-slate-100 border border-gray-300 dark:border-slate-700 rounded p-1 text-sm font-medium">
+                                <select id="matchHostSelect" onchange="handleHostChange()" class="w-full bg-white dark:bg-slate-800 dark:text-slate-100 border border-gray-300 dark:border-slate-700 rounded p-1 text-sm font-medium">
                                     <option value="">-- Gastgeber wählen --</option>
                                 </select>
                             </div>
@@ -1631,7 +1704,7 @@
                 </div>
             </div>
             
-            <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-md border border-slate-200/60 dark:border-slate-700">
+            <div id="sec-tabelle" class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-md border border-slate-200/60 dark:border-slate-700">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 border-b dark:border-slate-700 pb-3 gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <h2 id="tableTitle" class="text-xl font-bold text-slate-900 dark:text-white">🏆 Live Saison-Tabelle</h2>
@@ -1664,7 +1737,7 @@
                 <p id="tableHint" class="text-[11px] text-gray-500 dark:text-slate-400 mt-3 italic"></p>
             </div>
 
-            <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-md border border-slate-200/60 dark:border-slate-700">
+            <div id="sec-verlauf" class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-md border border-slate-200/60 dark:border-slate-700">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 border-b dark:border-slate-700 pb-3 gap-3">
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white">📈 Saisonverlauf</h2>
                     <div class="grid grid-cols-2 gap-1.5 bg-gray-100 dark:bg-slate-900 p-1 rounded-lg text-xs font-bold w-full sm:w-auto">
@@ -1697,7 +1770,7 @@
                 </div>
             </div>
 
-            <div class="bg-gradient-to-br from-slate-800 to-slate-950 text-white p-5 md:p-6 rounded-2xl shadow-xl border border-slate-700/50">
+            <div id="sec-statistik" class="bg-gradient-to-br from-slate-800 to-slate-950 text-white p-5 md:p-6 rounded-2xl shadow-xl border border-slate-700/50">
                 <button onclick="toggleAllTimeRecords()" id="allTimeRecordsToggleBtn" class="w-full flex items-center justify-between gap-2 accordion-header rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-steel-400 transition cursor-pointer">
                     <span>👑 Hall of Fame</span>
                     <span id="allTimeRecordsToggleIcon" class="transition-transform" style="transform: rotate(180deg);">▼</span>
@@ -1976,6 +2049,7 @@
 
         let state = { seasons: {}, currentSeasonKey: "", manualRecords: {} };
         let courseChartInstance = null;
+        let courseChartSignature = null;   // Eingaben des zuletzt gezeichneten Saisonverlaufs (siehe updateSeasonCourseChart)
         let isBlitztabelleActive = false;
         let isAllTimeRecordsExpanded = true; // Hall of Fame, standardmäßig aufgeklappt
         let isAllTimeSingleRecordsExpanded = false; // Abend-Rekorde, standardmäßig eingeklappt
@@ -2135,6 +2209,12 @@
                 closeChartFullscreen();
                 return;
             }
+            // Spielerwechsel-Dialog liegt über dem Eingabebereich und wird daher zuerst geschlossen
+            // (er nutzt die Klasse rs-open statt hidden).
+            if (rosterDialogOpen) {
+                closeRosterDialog();
+                return;
+            }
             const modalCloseMap = [
                 ['whatsNewModal', closeWhatsNewModal],
                 ['regelnModal', closeRegelnModal],
@@ -2208,7 +2288,15 @@
 
             const toast = document.createElement('div');
             toast.className = `pointer-events-auto ${s.bg} text-white text-sm font-semibold rounded-xl shadow-2xl px-4 py-3 w-full flex items-start gap-2 transition-all duration-300 opacity-0 translate-y-2`;
-            toast.innerHTML = `<span class="shrink-0">${s.icon}</span><span class="leading-snug">${message}</span>`;
+            // Meldung als reinen Text einsetzen (nicht als HTML): Namen und andere Eingaben dürfen so
+            // nie als Code interpretiert werden. Aufrufer übergeben deshalb KEINEN HTML-escapten Text.
+            const iconEl = document.createElement('span');
+            iconEl.className = 'shrink-0';
+            iconEl.textContent = s.icon;
+            const textEl = document.createElement('span');
+            textEl.className = 'leading-snug';
+            textEl.textContent = String(message);
+            toast.append(iconEl, textEl);
             container.appendChild(toast);
 
             // Einblenden
@@ -2521,7 +2609,7 @@
             let sortedList = [];
 
             if (metricType === 'solo') {
-                title = '🃏 Solo-Champion';
+                title = `🃏 Solo-Champion (mind. ${RECORD_MIN.soloCount} Soli oder ${RECORD_MIN.soloGames} Spiele)`;
                 sortedList = Object.keys(records.globalSoloStats)
                     .map(player => {
                         const stats = records.globalSoloStats[player];
@@ -2530,15 +2618,15 @@
                         const winQuote = stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
                         return { player, value: gamesPerSolo, quote: stats.played, count: stats.played, detail: `${stats.played} Solos in ${gamesPlayed} erfassten Spielen (${winQuote} % gewonnen)` };
                     })
-                    .filter(item => item.count > 0)
+                    .filter(item => qualifiesForSoloRecord(item.count, records.globalGamesPlayed[item.player] || 0))
                     .sort((a, b) => a.value - b.value || b.count - a.count);
             } else if (metricType === 'host') {
-                title = '🏰 Festung (Heim-Schnitt)';
+                title = `🏰 Festung (Heim-Schnitt, mind. ${RECORD_MIN.hostEvenings} Abende)`;
                 sortedList = Object.keys(records.globalHostAllCount)
                     .map(player => {
                         const stats = records.globalHostStats[player];
                         const allCount = records.globalHostAllCount[player] || 0;
-                        const hasAvg = stats.count > 0;
+                        const hasAvg = stats.count >= RECORD_MIN.hostEvenings;
                         const avg = hasAvg ? (stats.totalScore / stats.count) : -Infinity;
                         return {
                             player,
@@ -2546,7 +2634,7 @@
                             rawVal: avg,
                             allCount,
                             noRank: !hasAvg,
-                            detail: `${stats.count} Abende mit Spieltagspunkten gehostet (${allCount} insgesamt)`
+                            detail: `${stats.count} Abende mit Spieltagspunkten gehostet (${allCount} insgesamt)` + (!hasAvg && stats.count > 0 ? ` – noch zu wenige für die Wertung (mind. ${RECORD_MIN.hostEvenings})` : '')
                         };
                     })
                     .filter(item => item.allCount > 0)
@@ -2588,7 +2676,7 @@
                     .filter(item => item.matchCount >= 10)
                     .sort((a, b) => b.value - a.value || b.pts - a.pts);
             } else if (metricType === 'ansagen') {
-                title = '📢 Ansage-Guru';
+                title = `📢 Ansage-Guru (mind. ${RECORD_MIN.ansagenCount} Ansagen oder ${RECORD_MIN.ansagenGames} Spiele)`;
                 sortedList = Object.keys(records.globalAnsagen)
                     .map(player => {
                         const count = records.globalAnsagen[player] || 0;
@@ -2600,7 +2688,7 @@
                         const winQuoteStr = winQuote !== null ? ` (${winQuote} % gewonnen)` : '';
                         return { player, value: gamesPerAnsage, quote: count, count, detail: `${count} Ansagen in ${gamesPlayed} erfassten Spielen${winQuoteStr}` };
                     })
-                    .filter(item => item.count > 0)
+                    .filter(item => qualifiesForAnsagenRecord(item.count, records.globalGamesPlayed[item.player] || 0))
                     .sort((a, b) => a.value - b.value || b.count - a.count);
             } else if (metricType === 'streak') {
                 title = '🔥 Längste Siegesserie';
@@ -2623,9 +2711,9 @@
                     .filter(item => item.value > 0)
                     .sort((a, b) => b.value - a.value);
             } else if (metricType === 'dreamteam') {
-                title = '🤝 Dreamteam';
+                title = `🤝 Dreamteam (mind. ${RECORD_MIN.dreamteamGames} gemeinsame Spiele)`;
                 sortedList = Object.values(records.globalPairStats)
-                    .filter(ps => ps.count > 0)
+                    .filter(ps => ps.count >= RECORD_MIN.dreamteamGames)
                     .map(ps => {
                         const avg = ps.sum / ps.count;
                         return { player: ps.players.join(' & '), value: avg, detail: `${ps.count} gemeinsame Spiele` };
@@ -3606,6 +3694,15 @@
             }
         }
 
+        // Vorschlag für das Spieldatum: heute (lokales Datum, nicht UTC). Nur bei normalen Saisons –
+        // bei historischen Saisons müssen Datum und Gastgeber beide ausgefüllt oder beide leer sein.
+        function defaultMatchDate(season) {
+            if (!season || season.isHistorical) return '';
+            const d = new Date();
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        }
+
         function getLiveDraftSnapshot() {
             const dateInput = document.getElementById('matchDate');
             const hostSelect = document.getElementById('matchHostSelect');
@@ -4164,6 +4261,11 @@
                     }
                 }
                 isAdminModalOpen = true;
+                // Leeres Datumsfeld (noch kein Entwurf, keine Bearbeitung) mit dem heutigen Tag vorbelegen.
+                const prefillDateInput = document.getElementById('matchDate');
+                if (prefillDateInput && !prefillDateInput.value && !editingMatchId) {
+                    prefillDateInput.value = defaultMatchDate(state.currentSeasonKey ? state.seasons[state.currentSeasonKey] : null);
+                }
                 updateResumeBar();
                 acquireEditLock();
                 modal.classList.remove('hidden');
@@ -4220,7 +4322,7 @@
                         tempPenalties = { ...(liveDraft.penalties || {}) };
 
                         const dateInput = document.getElementById('matchDate');
-                        if (dateInput) dateInput.value = liveDraft.matchDate || '';
+                        if (dateInput) dateInput.value = liveDraft.matchDate || defaultMatchDate(season);
                         const hostSelect = document.getElementById('matchHostSelect');
                         if (hostSelect) hostSelect.value = liveDraft.host || '';
                     } else {
@@ -4232,7 +4334,7 @@
                         tempJokers = {};
                         tempPenalties = {};
 
-                        document.getElementById('matchDate').value = "";
+                        document.getElementById('matchDate').value = defaultMatchDate(season);
                         const hostSelect = document.getElementById('matchHostSelect');
                         if (hostSelect) hostSelect.value = "";
                     }
@@ -4250,9 +4352,14 @@
         // leisten würde). decimals = feste Anzahl Nachkommastellen (Standard: 0, also ganzzahlig).
         // Das Vorzeichen "-" bei negativen Werten kommt automatisch mit; ein optionales "+" bei
         // positiven Werten bleibt wie bisher Aufgabe des jeweiligen Aufrufers.
+        const formatDEFormatters = {};
         function formatDE(num, decimals = 0) {
             if (num === null || num === undefined || isNaN(num)) return '-';
-            return num.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            // Ein Intl.NumberFormat je Nachkommastellen-Anzahl wiederverwenden (liefert dieselbe Ausgabe
+            // wie num.toLocaleString('de-DE', ...), ist aber deutlich schneller).
+            let f = formatDEFormatters[decimals];
+            if (!f) f = formatDEFormatters[decimals] = new Intl.NumberFormat('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            return f.format(num);
         }
 
         function padDateString(dateStr) {
@@ -5644,10 +5751,10 @@
             const arr = [...set];
             return numeric ? arr.sort((a, b) => a - b) : arr;
         }
-        // Kurzform einer Saison: "Erstes Halbjahr 2018" -> "1/18", "Zweites Halbjahr 2019" -> "2/19"
+        // Kurzform einer Saison: "Erstes Halbjahr 2018" -> "H1/18", "Zweites Halbjahr 2019" -> "H2/19"
         function sbSeasonShort(key) {
             const m = String(key).match(/(Erstes|Zweites)\s+Halbjahr\s+(\d{4})/);
-            return m ? `${m[1] === 'Erstes' ? 1 : 2}/${m[2].slice(-2)}` : String(key);
+            return m ? `H${m[1] === 'Erstes' ? 1 : 2}/${m[2].slice(-2)}` : String(key);
         }
         function sbSeasonKeys(f) {
             const keys = sbDistinct(f.evenings, r => r.seasonKey);
@@ -5989,6 +6096,71 @@
 
         // Feste Leiste am unteren Rand: erscheint, wenn für den laufenden Abend bereits etwas
         // eingetragen wurde und der Eingabebereich geschlossen ist.
+        // Sprung zu einem Abschnitt (untere Schnellnavigation)
+        function navScrollTo(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setActiveNavItem(id);
+        }
+
+        function setActiveNavItem(id) {
+            document.querySelectorAll('#bottomNav .bn-item').forEach(b => {
+                const on = b.dataset.target === id;
+                b.classList.toggle('bn-active', on);
+                if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+            });
+        }
+
+        // Hebt das Ziel hervor, dessen Abschnitt zuletzt oben im Sichtfeld angekommen ist.
+        let navScrollTicking = false;
+        function onNavScroll() {
+            if (navScrollTicking) return;
+            navScrollTicking = true;
+            requestAnimationFrame(() => {
+                navScrollTicking = false;
+                const ids = ['sec-tabelle', 'sec-verlauf', 'sec-statistik'];
+                const limit = window.innerHeight * 0.35;
+                let active = ids[0];
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && el.getBoundingClientRect().top <= limit) active = id;
+                });
+                setActiveNavItem(active);
+            });
+        }
+        window.addEventListener('scroll', onNavScroll, { passive: true });
+
+        // Hauptaktion der unteren Leiste: Abend eintragen / Weiter: Spiel N / gesperrt / Saison beendet.
+        function updateBottomNav(season, hasDraft) {
+            const btn = document.getElementById('bottomNavMain');
+            if (!btn) return;
+            if (!document.querySelector('#bottomNav .bn-active')) onNavScroll();
+            btn.classList.remove('bn-live', 'bn-locked');
+            btn.disabled = false;
+            if (season && season.status === 'abgeschlossen') {
+                btn.disabled = true;
+                btn.textContent = '🔒 Saison beendet';
+                return;
+            }
+            const lockAgeMs = editLockInfo ? (Date.now() + serverTimeOffset) - (editLockInfo.ts || 0) : Infinity;
+            const locked = !!(editLockInfo && !hasEditLock && lockAgeMs < EDIT_LOCK_TIMEOUT_MS);
+            if (locked) {
+                btn.classList.add('bn-locked');
+                btn.textContent = '🔒 Gesperrt';
+            } else if (hasDraft) {
+                btn.classList.add('bn-live');
+                if (entryMode === 'detailed') {
+                    const n = detailedGames.filter(g => g && !g.isRoundMarker).length;
+                    btn.textContent = `Weiter: Spiel ${n + 1}`;
+                } else {
+                    btn.textContent = 'Weiter: Abend';
+                }
+            } else {
+                btn.textContent = '＋ Abend eintragen';
+            }
+        }
+
         function updateResumeBar() {
             const bar = document.getElementById('resumeBar');
             if (!bar) return;
@@ -5997,6 +6169,7 @@
                 (entryMode === 'detailed' && detailedGames.length > 0) ||
                 (entryMode === 'simple' && Object.keys(tempScores || {}).length > 0)
             );
+            updateBottomNav(season, hasDraft);
             const show = !!season && season.status !== 'abgeschlossen' && hasDraft && !isAdminModalOpen;
             document.body.classList.toggle('has-resume-bar', show);
             // Solange die Leiste sichtbar ist, wäre der Button in der Tabellen-Kopfzeile doppelt
@@ -6461,7 +6634,7 @@
             // angezeigten Saison gebracht werden – sonst blieben hier Werte der vorherigen
             // Saison stehen (analog zum "kein Entwurf"-Zweig in toggleAdminModal(false)).
             const dateInput = document.getElementById('matchDate');
-            if (dateInput) dateInput.value = live ? (live.matchDate || '') : '';
+            if (dateInput) dateInput.value = (live && live.matchDate) || defaultMatchDate(state.seasons[state.currentSeasonKey]);
             const hostSelect = document.getElementById('matchHostSelect');
             if (hostSelect) hostSelect.value = live ? (live.host || '') : '';
             render();
@@ -6959,6 +7132,23 @@
             showToast(text, 'steel');
         }
 
+        // Mindestbasis für die ewigen Rekord-Kacheln, damit kleine Stichproben (z. B. ein einziges
+        // gewonnenes gemeinsames Spiel) nicht den Bestwert stellen. Gilt für Kachel UND Rangliste.
+        const RECORD_MIN = {
+            dreamteamGames: 10,   // gemeinsame 2-gegen-2-Spiele eines Teams
+            hostEvenings: 3,      // gehostete Abende mit Spieltagspunkten
+            soloCount: 5,         // Soli ...
+            soloGames: 50,        // ... oder erfasste Einzelspiele
+            ansagenCount: 10,     // Ansagen ...
+            ansagenGames: 50      // ... oder erfasste Einzelspiele
+        };
+        function qualifiesForSoloRecord(soloCount, gamesPlayed) {
+            return soloCount > 0 && (soloCount >= RECORD_MIN.soloCount || gamesPlayed >= RECORD_MIN.soloGames);
+        }
+        function qualifiesForAnsagenRecord(ansagenCount, gamesPlayed) {
+            return ansagenCount > 0 && (ansagenCount >= RECORD_MIN.ansagenCount || gamesPlayed >= RECORD_MIN.ansagenGames);
+        }
+
         function calculateAllTimeRecords() { return withParticipationCache(calculateAllTimeRecordsCore); }
         function calculateAllTimeRecordsCore() {
             let globalHostStats = {};
@@ -7195,7 +7385,7 @@
             let bestAllTimeHostAvg = -Infinity;
             let hostAverages = {};
             Object.keys(globalHostStats).forEach(name => {
-                if (globalHostStats[name].count > 0) {
+                if (globalHostStats[name].count >= RECORD_MIN.hostEvenings) {
                     let avg = globalHostStats[name].totalScore / globalHostStats[name].count;
                     hostAverages[name] = avg;
                     if (avg > bestAllTimeHostAvg) {
@@ -7217,8 +7407,8 @@
             let bestSoloGamesPerSolo = Infinity;
             Object.keys(globalSoloStats).forEach(p => {
                 const stats = globalSoloStats[p];
-                if (stats.played === 0) return;
                 const gamesPlayed = globalGamesPlayed[p] || 0;
+                if (!qualifiesForSoloRecord(stats.played, gamesPlayed)) return;
                 const gamesPerSolo = gamesPlayed / stats.played;
                 if (gamesPerSolo < bestSoloGamesPerSolo || (gamesPerSolo === bestSoloGamesPerSolo && stats.played > bestSoloCount)) {
                     bestSoloGamesPerSolo = gamesPerSolo;
@@ -7231,7 +7421,7 @@
             // UND identischer absoluter Solo-Anzahl wie der ermittelte Bestwert.
             const bestSoloPlayers = Object.keys(globalSoloStats).filter(p => {
                 const stats = globalSoloStats[p];
-                if (stats.played === 0 || stats.played !== bestSoloCount) return false;
+                if (!qualifiesForSoloRecord(stats.played, globalGamesPlayed[p] || 0) || stats.played !== bestSoloCount) return false;
                 const gamesPerSolo = (globalGamesPlayed[p] || 0) / stats.played;
                 return Math.abs(gamesPerSolo - bestSoloGamesPerSolo) < 0.0001;
             });
@@ -7312,8 +7502,8 @@
             let bestAllTimeAnsagenGamesPerAnsage = Infinity;
             Object.keys(globalAnsagen).forEach(p => {
                 const count = globalAnsagen[p] || 0;
-                if (count === 0) return;
                 const gamesPlayed = globalGamesPlayed[p] || 0;
+                if (!qualifiesForAnsagenRecord(count, gamesPlayed)) return;
                 const gamesPerAnsage = gamesPlayed / count;
                 if (gamesPerAnsage < bestAllTimeAnsagenGamesPerAnsage || (gamesPerAnsage === bestAllTimeAnsagenGamesPerAnsage && count > bestAllTimeAnsagenCount)) {
                     bestAllTimeAnsagenGamesPerAnsage = gamesPerAnsage;
@@ -7326,7 +7516,7 @@
             // UND identischer absoluter Ansagen-Anzahl wie der ermittelte Bestwert.
             const bestAllTimeAnsagenPlayers = Object.keys(globalAnsagen).filter(p => {
                 const count = globalAnsagen[p] || 0;
-                if (count === 0 || count !== bestAllTimeAnsagenCount) return false;
+                if (!qualifiesForAnsagenRecord(count, globalGamesPlayed[p] || 0) || count !== bestAllTimeAnsagenCount) return false;
                 const gamesPerAnsage = (globalGamesPlayed[p] || 0) / count;
                 return Math.abs(gamesPerAnsage - bestAllTimeAnsagenGamesPerAnsage) < 0.0001;
             });
@@ -7462,7 +7652,7 @@
             let bestDreamteamAvg = -Infinity;
             let bestDreamteamPairs = [];
             Object.values(globalPairStats).forEach(ps => {
-                if (ps.count === 0) return;
+                if (ps.count < RECORD_MIN.dreamteamGames) return;
                 const avg = ps.sum / ps.count;
                 if (avg > bestDreamteamAvg + 0.0001) {
                     bestDreamteamAvg = avg;
@@ -7573,7 +7763,38 @@
             }
         }
 
+        // Gastgeber gewählt: Er muss am Abend mitspielen. Ist er noch nicht angehakt, wird er hier
+        // automatisch als Mitspieler markiert (statt erst beim Speichern zu scheitern).
+        async function handleHostChange() {
+            const sel = document.getElementById('matchHostSelect');
+            const host = sel ? sel.value : '';
+            if (host && host !== 'Extern/App') {
+                const cb = document.getElementById(`check-${host}`);
+                if (cb && !cb.checked) {
+                    cb.checked = true;
+                    await togglePlayerSelected(host, true);
+                    if (!cb.checked) {
+                        // Änderung der Teilnehmer wurde abgelehnt – Gastgeber kann dann nicht mitspielen.
+                        sel.value = '';
+                    }
+                    return;
+                }
+            }
+            updateLiveDraft();
+        }
+
         async function togglePlayerSelected(name, checked, opts) {
+            // Der eingetragene Gastgeber muss mitspielen: Abwählen wird abgelehnt. Ausnahme: Spielerwechsel
+            // während des Abends (keepGames) und das Befüllen des Formulars aus gespeicherten Daten.
+            if (!checked && !(opts && opts.keepGames) && !isPopulatingEditForm) {
+                const hostSel = document.getElementById('matchHostSelect');
+                if (hostSel && hostSel.value === name) {
+                    const cbHost = document.getElementById(`check-${name}`);
+                    if (cbHost) cbHost.checked = true;
+                    showToast('Der Gastgeber muss mitspielen. Wähle zuerst einen anderen Gastgeber.', 'error');
+                    return;
+                }
+            }
             saveFormToTemp();
             // keepGames: Aufruf aus dem Spielerwechsel-Dialog – bereits erfasste Spiele bleiben erhalten.
             const keepGames = !!(opts && opts.keepGames);
@@ -7798,6 +8019,7 @@
             renderRosterDialog();
             document.getElementById('rosterModal').classList.add('rs-open');
             lockBodyScroll();
+            registerModalOpen();   // Zurück-Button am Handy schließt dann zuerst diesen Dialog
             rosterDialogOpen = true;
         }
 
@@ -7807,6 +8029,7 @@
             const m = document.getElementById('rosterModal');
             if (m) m.classList.remove('rs-open');
             unlockBodyScroll();
+            registerModalClose();
         }
 
         function renderRosterDialog() {
@@ -7990,8 +8213,8 @@
             names.forEach(n => {
                 const input = document.getElementById('gamepoint-' + n);
                 const raw = input ? input.value.trim() : '';
-                const v = raw === '' ? NaN : parseInt(raw);
-                vals[n] = isNaN(v) ? null : v;
+                // Nur ganze Zahlen zählen; alles andere wie ein leeres Feld behandeln (Speichern lehnt es ab).
+                vals[n] = /^[+-]?\d+$/.test(raw) ? parseInt(raw, 10) : null;
             });
             return vals;
         }
@@ -8187,7 +8410,7 @@
             } catch (e) { /* Sprachausgabe ist optional – Fehler bewusst ignoriert */ }
         }
 
-        function addGameRound() {
+        async function addGameRound() {
             const isEditing = editingGameIndex !== null;
             const editingGame = isEditing ? detailedGames[editingGameIndex] : null;
             // Besetzung dieses Spiels (bei Spielerwechsel evtl. weniger als alle Teilnehmer): Nicht
@@ -8239,7 +8462,7 @@
                 if (soloKind[name] === 'pflicht') {
                     const alreadyType = getPlayedPflichtsoloType(name, excludeIdx);
                     if (alreadyType) {
-                        return showToast(`${escapeHtml(name)} hat sein Pflichtsolo an diesem Abend bereits gespielt (${escapeHtml(alreadyType)}). Pro Abend ist nur ein Pflichtsolo pro Spieler erlaubt.`, 'error');
+                        return showToast(`${name} hat sein Pflichtsolo an diesem Abend bereits gespielt (${alreadyType}). Pro Abend ist nur ein Pflichtsolo pro Spieler erlaubt.`, 'error');
                     }
                 }
             }
@@ -8249,9 +8472,13 @@
             const emptyNames = activeNames.filter(n => rawValues[n] === '');
             const filledNames = activeNames.filter(n => rawValues[n] !== '');
 
+            // Nur ganze Zahlen zulassen (z. B. nicht „2,5“, „1e3“): parseInt würde sonst still abschneiden.
+            const invalidNames = filledNames.filter(n => !/^[+-]?\d+$/.test(rawValues[n]));
+            if (invalidNames.length > 0) {
+                return showToast(`Bitte nur ganze Punkte eingeben (${invalidNames.join(', ')}).`, 'error');
+            }
             filledNames.forEach(n => {
-                const val = parseInt(rawValues[n]);
-                points[n] = isNaN(val) ? 0 : val;
+                points[n] = parseInt(rawValues[n], 10);
             });
 
             let autoFilledInfo = null;
@@ -8303,7 +8530,7 @@
                 });
                 if (odd && !solo[odd]) {
                     const fmt = v => (v > 0 ? '+' : '') + formatDE(v);
-                    return showToast(`Die Punkte (${vals.map(fmt).join(' / ')}) passen zu einem Solo von ${escapeHtml(odd)}. Bitte bei ${escapeHtml(odd)} Pflicht- oder Lustsolo markieren.`, 'error');
+                    return showToast(`Die Punkte (${vals.map(fmt).join(' / ')}) passen zu einem Solo von ${odd}. Bitte bei ${odd} Pflicht- oder Lustsolo markieren.`, 'error');
                 }
             }
 
@@ -8315,8 +8542,13 @@
                 const marked = activeNames.filter(n => solo[n]);
                 if (twoVsTwo && marked.length > 0) {
                     const fmt = v => (v > 0 ? '+' : '') + formatDE(v);
-                    return showToast(`Die Punkte (${activeNames.map(n => fmt(points[n])).join(' / ')}) sehen nach 2 gegen 2 aus – das ist kein Solo. Bitte die Solo-Markierung bei ${marked.map(escapeHtml).join(' und ')} entfernen.`, 'error');
+                    return showToast(`Die Punkte (${activeNames.map(n => fmt(points[n])).join(' / ')}) sehen nach 2 gegen 2 aus – das ist kein Solo. Bitte die Solo-Markierung bei ${marked.join(' und ')} entfernen.`, 'error');
                 }
+            }
+
+            // Nullspiel (alle Werte 0, auch bei leeren Feldern) einmal bestätigen lassen – verhindert versehentliches Speichern.
+            if (activeNames.every(n => points[n] === 0)) {
+                if (!await showConfirm('Alle Werte sind 0. Als Nullspiel speichern?')) return;
             }
 
             const gameData = {
@@ -8333,7 +8565,7 @@
                 editingGameIndex = null;
                 showToast('Spiel aktualisiert.', 'success');
             } else {
-                const info = autoFilledInfo ? ` (${autoFilledInfo.map(a => `${escapeHtml(a.name)}: ${a.value > 0 ? '+' : ''}${formatDE(a.value)}`).join(', ')} automatisch ergänzt)` : '';
+                const info = autoFilledInfo ? ` (${autoFilledInfo.map(a => `${a.name}: ${a.value > 0 ? '+' : ''}${formatDE(a.value)}`).join(', ')} automatisch ergänzt)` : '';
                 showToast(`Spiel gespeichert${info}.`, 'success');
                 detailedGames.push(gameData);
             }
@@ -8827,7 +9059,7 @@
             editingGameIndex = null;
             resetCustomSitouts();
             const dateInput = document.getElementById('matchDate');
-            if (dateInput) dateInput.value = '';
+            if (dateInput) dateInput.value = defaultMatchDate(state.seasons[state.currentSeasonKey]);
             const hostSelect = document.getElementById('matchHostSelect');
             if (hostSelect) hostSelect.value = '';
             const saveBtn = document.getElementById('saveMatchBtn');
@@ -9009,7 +9241,7 @@
                     });
                 }
                 if (alreadyUsed) {
-                    showToast(`Fehler: ${escapeHtml(name)} hat das „Schmeißen ohne Grund“ (SoG) in dieser Saison bereits aufgebraucht!`, 'error');
+                    showToast(`Fehler: ${name} hat das „Schmeißen ohne Grund“ (SoG) in dieser Saison bereits aufgebraucht!`, 'error');
                     doubleJokerError = true;
                 }
             });
@@ -9017,7 +9249,7 @@
             if (!doubleJokerError) {
                 Object.keys(matchJokers).forEach(name => {
                     if (sogTooEarly(season, name)) {
-                        showToast(`Fehler: ${escapeHtml(name)} kann das „Schmeißen ohne Grund“ (SoG) erst ab dem 2. Spieltag in dieser Saison nutzen!`, 'error');
+                        showToast(`Fehler: ${name} kann das „Schmeißen ohne Grund“ (SoG) erst ab dem 2. Spieltag in dieser Saison nutzen!`, 'error');
                         doubleJokerError = true;
                     }
                 });
@@ -9084,7 +9316,7 @@
             // des gesamten Spielabends führen (weder in der Cloud noch lokal vorhanden).
             const liveDraftStorageKey = `doko_live_draft_${seasonKey}`;
 
-            document.getElementById('matchDate').value = "";
+            document.getElementById('matchDate').value = defaultMatchDate(season);
             const hSelect = document.getElementById('matchHostSelect');
             if (hSelect) hSelect.value = "";
             editingMatchId = null;
@@ -9112,22 +9344,30 @@
             // bis ein anderer Trigger (z.B. Abbrechen) zufällig einen render() auslöste.
             render();
 
+            // Erfolg wird erst gemeldet, wenn die Cloud den Schreibvorgang bestätigt hat. Dauert das
+            // länger als 2 s (schwache Verbindung), steht bis dahin ehrlich "lokal gesichert".
+            let slowSyncTimer = null;
             if (!navigator.onLine) {
                 showToast("📴 Offline: Abend ist lokal gesichert und wird automatisch synchronisiert, sobald wieder eine Verbindung besteht.", 'info');
             } else {
-                showToast("Abend gespeichert!", 'success');
+                slowSyncTimer = setTimeout(() => {
+                    showToast("Abend lokal gesichert. Synchronisierung läuft …", 'info');
+                }, 2000);
             }
 
             saveToCloud().then(() => {
+                clearTimeout(slowSyncTimer);
                 // Erst jetzt, nach bestätigtem Cloud-Schreibvorgang, ist die lokale
                 // Offline-Sicherung tatsächlich überflüssig.
                 safeLocalStorageRemove(liveDraftStorageKey);
+                showToast("Abend gespeichert und synchronisiert.", 'success');
             }).catch((err) => {
+                clearTimeout(slowSyncTimer);
                 if (err === 'locked') return; // Eigener Warn-Toast kommt bereits aus saveToCloud()
                 // Vermutlich Verbindungsproblem: Lokale Sicherung bewusst NICHT löschen,
                 // damit der Abend beim nächsten Start der App erneut synchronisiert werden kann.
                 console.warn('Cloud-Speicherung fehlgeschlagen, lokale Sicherung bleibt erhalten:', err);
-                showToast("Cloud-Synchronisierung fehlgeschlagen. Der Abend bleibt lokal gesichert und wird automatisch nachgeholt.", 'error');
+                showToast("Nur lokal gesichert. Synchronisierung ausstehend – der Abend wird automatisch nachgeholt.", 'error');
             });
         }
 
@@ -9135,6 +9375,26 @@
             const ctx = document.getElementById('saisonVerlaufChart');
             if (!ctx) return;
             updateChartModeToggleUI();
+
+            // Diagramm nur neu aufbauen, wenn sich etwas geändert hat, das es zeigt: Abende, Spieler,
+            // Ansicht, ein-/ausgeblendete Linien oder Nachtmodus. Bei jedem anderen Render (z. B. Blitz-
+            // tabelle, laufender Abend) bleibt das vorhandene Diagramm samt Legende unverändert.
+            let chartSignature = null;
+            try {
+                chartSignature = JSON.stringify([
+                    state.currentSeasonKey, season ? !!season.isHistorical : null, season ? season.players : null,
+                    season ? season.matches : null, chartViewMode,
+                    (season && season.players ? season.players : []).map(n => isChartPlayerHidden(state.currentSeasonKey, n)),
+                    document.documentElement.classList.contains('dark')
+                ]);
+            } catch (e) { chartSignature = null; }
+            const legendEl = document.getElementById('chartLegendContainer');
+            if (chartSignature !== null && courseChartInstance && courseChartInstance.canvas === ctx &&
+                courseChartSignature === chartSignature && legendEl && legendEl.children.length > 0) {
+                return;
+            }
+            courseChartSignature = chartSignature;
+
             if (courseChartInstance) {
                 courseChartInstance.destroy();
                 courseChartInstance = null;
@@ -9716,23 +9976,24 @@
                     </label>
                 `;
 
-                const showBottomBar = (!isHist) || showBelowSixtyBtn;
+                const showBottomBar = !!showBelowSixtyBtn;
                 const bottomBarHtml = showBottomBar ? `
                     <div class="flex gap-2 justify-end pt-1 border-t border-gray-200/50 dark:border-slate-700">
                         ${belowSixtyBtnHtml}
-                        ${sogHtml}
                     </div>
                 ` : '';
 
                 return `
                     <div class="flex flex-col gap-2 p-2.5 bg-gray-50 dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700" data-name="${escapeHtml(name)}">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-grow truncate">
-                                <span class="drag-handle cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-500 select-none px-1 text-sm" title="Ziehen zum Sortieren">⠿</span>
-                                <label class="flex items-center gap-2 cursor-pointer text-sm font-bold text-gray-800 dark:text-slate-200 flex-grow truncate">
-                                    <input type="checkbox" id="check-${escapeHtml(name)}" ${isChecked ? 'checked' : ''} onchange="togglePlayerSelected('${escapeHtml(escapeJsString(name))}', this.checked)" class="rounded text-steel-600">
-                                    ${escapeHtml(name)}
+                            <div class="flex items-center gap-1.5 flex-grow min-w-0">
+                                <label class="pw-row">
+                                    <input type="checkbox" id="check-${escapeHtml(name)}" ${isChecked ? 'checked' : ''} onchange="togglePlayerSelected('${escapeHtml(escapeJsString(name))}', this.checked)">
+                                    <span class="pw-dot" aria-hidden="true"></span>
+                                    <span class="pw-name">${escapeHtml(name)}</span>
                                 </label>
+                                ${sogHtml}
+                                <span class="drag-handle pw-drag cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-500 select-none text-base" title="Ziehen zum Sortieren">⠿</span>
                             </div>
 
                             <span id="scoreInputWrap-${escapeHtml(name)}" class="${entryMode === 'detailed' ? 'hidden' : ''}">
@@ -10083,11 +10344,13 @@
                     <p class="text-xs text-steel-400 font-semibold uppercase tracking-wider">🃏 Solo-Champion</p>
                     <p class="text-xl font-black text-white mt-1">${bestSoloCount > 0 ? `1 Solo / ${formatDE(bestSoloGamesPerSolo, 1)} Spiele` : '-'}</p>
                     <p class="text-xs text-slate-400 mt-0.5">Vorne: <b>${joinNames(bestSoloPlayers)}</b>${bestSoloCount > 0 ? ` (${bestSoloCount} Solos in ${bestSoloGamesPlayed} Spielen)` : ''}</p>
+                    <p class="text-[9px] text-slate-500 mt-1">Mind. ${RECORD_MIN.soloCount} Soli oder ${RECORD_MIN.soloGames} Spiele erforderlich</p>
                 </div>
                 <div onclick="showAllTimeDetail('host')" class="stat-card p-4 rounded-xl border border-slate-700/60 cursor-pointer hover:border-slate-500/80 transition flex flex-col justify-between relative"><span class="absolute top-2 right-2 text-steel-400 text-[13px] leading-none pointer-events-none opacity-70">↗</span>
                     <p class="text-xs text-steel-400 font-semibold uppercase tracking-wider">🏰 Festung</p>
                     <p class="text-xl font-black text-white mt-1">${bestAllTimeHostAvg > -Infinity ? `${bestAllTimeHostAvg > 0 ? '+' : ''}${formatDE(bestAllTimeHostAvg, 1)}` : '0,0'} Pkt.</p>
                     <p class="text-xs text-slate-400 mt-0.5">Bester Heim-Schnitt: <b>${joinNames(bestAllTimeHostNames)}</b></p>
+                    <p class="text-[9px] text-slate-500 mt-1">Mind. ${RECORD_MIN.hostEvenings} Heimabende erforderlich</p>
                 </div>
                 <div onclick="showAllTimeDetail('tagessiege')" class="stat-card p-4 rounded-xl border border-slate-700/60 cursor-pointer hover:border-slate-500/80 transition flex flex-col justify-between relative"><span class="absolute top-2 right-2 text-steel-400 text-[13px] leading-none pointer-events-none opacity-70">↗</span>
                     <p class="text-xs text-steel-400 font-semibold uppercase tracking-wider">👑 Tagessieg-König</p>
@@ -10105,11 +10368,13 @@
                     <p class="text-xs text-steel-400 font-semibold uppercase tracking-wider">📢 Ansage-Guru</p>
                     <p class="text-xl font-black text-white mt-1">${bestAllTimeAnsagenCount > 0 ? `1 Ansage / ${formatDE(bestAllTimeAnsagenGamesPerAnsage, 1)} Spiele` : '-'}</p>
                     <p class="text-xs text-slate-400 mt-0.5">Vorne: <b>${joinNames(bestAllTimeAnsagenPlayers)}</b>${bestAllTimeAnsagenCount > 0 ? ` (${bestAllTimeAnsagenCount} Ansagen in ${bestAllTimeAnsagenGamesPlayed} Spielen)` : ''}</p>
+                    <p class="text-[9px] text-slate-500 mt-1">Mind. ${RECORD_MIN.ansagenCount} Ansagen oder ${RECORD_MIN.ansagenGames} Spiele erforderlich</p>
                 </div>
                 <div onclick="showAllTimeDetail('dreamteam')" class="stat-card p-4 rounded-xl border border-slate-700/60 cursor-pointer hover:border-slate-500/80 transition flex flex-col justify-between relative"><span class="absolute top-2 right-2 text-steel-400 text-[13px] leading-none pointer-events-none opacity-70">↗</span>
                     <p class="text-xs text-steel-400 font-semibold uppercase tracking-wider">🤝 Dreamteam</p>
                     <p class="text-xl font-black text-white mt-1">${bestDreamteamAvg > -Infinity ? `${bestDreamteamAvg > 0 ? '+' : ''}${formatDE(bestDreamteamAvg, 2)}` : '0,00'} Pkt.</p>
                     <p class="text-xs text-slate-400 mt-0.5">Bestes Team: <b>${joinNames(bestDreamteamPairs)}</b></p>
+                    <p class="text-[9px] text-slate-500 mt-1">Mind. ${RECORD_MIN.dreamteamGames} gemeinsame Spiele erforderlich</p>
                 </div>
             `;
 
@@ -10367,5 +10632,12 @@
         }
     </script>
     <button type="button" id="resumeBar" class="hidden" onclick="toggleAdminModal(true)"></button>
+
+    <nav id="bottomNav" aria-label="Schnellnavigation">
+        <button type="button" class="bn-item" data-target="sec-tabelle" onclick="navScrollTo('sec-tabelle')"><span class="bn-ic" aria-hidden="true">🏆</span>Tabelle</button>
+        <button type="button" class="bn-item" data-target="sec-verlauf" onclick="navScrollTo('sec-verlauf')"><span class="bn-ic" aria-hidden="true">📈</span>Verlauf</button>
+        <button type="button" class="bn-item" data-target="sec-statistik" onclick="navScrollTo('sec-statistik')"><span class="bn-ic" aria-hidden="true">📊</span>Statistik</button>
+        <button type="button" id="bottomNavMain" class="bn-main" onclick="toggleAdminModal(true)">＋ Abend eintragen</button>
+    </nav>
 </body>
 </html>
