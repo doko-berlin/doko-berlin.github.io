@@ -352,15 +352,23 @@
             overflow: hidden;
             min-height: 0;
         }
-        /* Spieltage-Akkordeon: der Header hier nutzt (anders als bei Hall of Fame & Co.) bereits
-           mb-4 border-b pb-3 - dasselbe Muster wie die übrigen Karten-Header oberhalb (Tabelle,
-           Saisonverlauf) -, damit die Trennlinie optisch exakt gleich aussieht. Der zusätzliche
-           margin-top aus .accordion-wrap.is-open (s.o.) würde daher zu einem doppelten Abstand
-           führen und wird hier gezielt wieder auf 0 gesetzt.
-        */
-        #historyContainerWrap.is-open {
-            margin-top: 0;
-        }
+        /* Spieltage: Einzeiler-Liste (Datum, Sieger), Details erst im geöffneten Eintrag. Zugeklappt sind
+           nur die neuesten SPIELTAGE_PREVIEW_COUNT (3) Abende sichtbar, siehe applySpieltageExpanded. */
+        .mc-list > .mc-item { margin-bottom: 8px; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; box-shadow: 0 1px 3px rgba(15,23,42,.08); overflow: hidden; }
+        .mc-list:not(.mc-all) > .mc-item:nth-child(n+4) { display: none; }
+        .mc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 12px; cursor: pointer; }
+        .mc-body { margin: 0; padding: 10px 12px 12px; border-top: 1px solid #e2e8f0; background: #fff; }
+        .mc-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+        .mc-btn { min-height: 36px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #1e293b; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+        .mc-btn.mc-danger { color: #dc2626; }
+        .mc-btn:disabled { opacity: .4; cursor: not-allowed; }
+        .mc-more { display: flex; width: 100%; min-height: 46px; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: #2384b8; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .mc-more.hidden { display: none; }
+        .dark .mc-list > .mc-item { border-color: #334155; background: #1e293b; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+        .dark .mc-body { background: #0f172a; border-top-color: #334155; }
+        .dark .mc-actions { border-top-color: #334155; }
+        .dark .mc-btn { background: #1e293b; border-color: #475569; color: #f1f5f9; }
+        .dark .mc-btn.mc-danger { color: #f87171; }
 
         /* Restliche native <input type="date">-Felder der App (Abend-Datum, Mischmeister-Rekorddatum):
            der Browser rendert den leeren Platzhalter ("tt.mm.jjjj") standardmäßig kleingeschrieben,
@@ -610,6 +618,16 @@
         .dark .pw-row:has(input:checked) { background: #1d2837; border-color: #4f86bf; }
         .dark .pw-row:has(input:checked) .pw-dot { background: #4f86bf; border-color: #4f86bf; color: #0b1118; }
         .dark .pw-row:not(:has(input:checked)) { background: #141a22; border-color: #232b37; color: #6b7686; }
+        /* Press-Feedback der Spielerzeilen: kurzer Farb-Flash statt Scale (Scale ist bei Checkbox-
+           Zeilen bewusst ausgenommen, siehe Kommentar zum zentralen :active-Verhalten weiter unten).
+           Die Selektoren sind so spezifisch, dass sie die Checked-/Unchecked-Hintergründe überstimmen. */
+        .pw-row { transition: background-color .12s ease, border-color .12s ease; }
+        .pw-row:active,
+        .pw-row:has(input:checked):active,
+        .pw-row:not(:has(input:checked)):active { background: #dbeafe; border-color: #8db6e0; }
+        .dark .pw-row:active,
+        .dark .pw-row:has(input:checked):active,
+        .dark .pw-row:not(:has(input:checked)):active { background: #2a3b52; border-color: #4f86bf; }
         .pw-row + .sog-chip { flex: none; min-height: 48px; padding: 0 14px; font-size: 12px; border-radius: 12px; }
         .pw-drag { flex: none; width: 36px; min-height: 48px; display: flex; align-items: center; justify-content: center; }
         .sog-chip {
@@ -667,6 +685,9 @@
         }
         /* Statische Variante für reine Info-Badges (Historie, Blitztabelle) ohne Interaktion. */
         .sog-chip.sog-chip-static { cursor: help; }
+        /* Antippbares SoG-Kennzeichen in der Tabelle (siehe showSogInfo): Button statt Label, Trefferfläche vergrößert. */
+        button.sog-chip-tap { position: relative; cursor: pointer; font-family: inherit; line-height: inherit; }
+        button.sog-chip-tap::after { content: ""; position: absolute; inset: -12px -8px; }
         /* Kleinere Variante für die Blitztabelle, mit etwas mehr Abstand zum Spielernamen. */
         .sog-chip.sog-chip-table {
             font-size: 8px;
@@ -817,10 +838,24 @@
             <h2 class="text-2xl font-bold mb-4 text-steel-800 dark:text-steel-400 border-b dark:border-slate-700 pb-2 flex items-center gap-2">✨ Changelog (What's new?)</h2>
             <div class="space-y-4 max-h-96 overflow-y-auto pr-1">
 
-                <!-- Version 2.7 -->
+                <!-- Version 2.7.2 -->
                 <div class="border-l-2 border-steel-500 pl-3 py-1">
                     <div class="flex justify-between items-center">
-                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 2.7</span>
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 2.7.2</span>
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">06.12.2026</span>
+                    </div>
+                    <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
+                        <li><strong>Spieltage:</strong> Eigene Karte mit einzeiligen Abenden, reduziert auf Datum und Sieger. Zunächst die 3 neuesten, der Rest per Button.</li>
+                        <li><strong>Gastgeber:</strong> In der Ergebnisliste markiert ein 🏠 den Gastgeber.</li>
+                        <li><strong>SoG:</strong> In der Tabelle antippbar, zeigt den Spieltag, an dem SoG genommen wurde.</li>
+                        <li><strong>Spielerauswahl:</strong> Optisches Feedback beim Antippen der Zeile.</li>
+                    </ul>
+                </div>
+
+                <!-- Version 2.7 -->
+                <div class="border-l-2 border-slate-300 dark:border-slate-700 pl-3 py-1">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-600 dark:text-slate-300">Version 2.7</span>
                         <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">02.12.2026</span>
                     </div>
                     <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
@@ -1757,19 +1792,12 @@
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-md border border-slate-200/60 dark:border-slate-700">
-                <div id="spieltageHeader" class="flex items-center justify-between gap-2">
-                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">⏳ Spieltage<span id="spieltageCount"></span></h2>
-                    <button onclick="toggleSpieltage()" id="spieltageToggleBtn" class="flex items-center gap-1 text-xs font-bold text-white bg-steel-600 hover:bg-steel-700 px-2.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">
-                        <span id="spieltageToggleLabel">Anzeigen</span>
-                        <span id="spieltageToggleIcon" class="transition-transform">▼</span>
-                    </button>
+            <div id="sec-spieltage" class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl shadow-md border border-slate-200/60 dark:border-slate-700">
+                <div class="flex items-center mb-4 border-b dark:border-slate-700 pb-3">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">⏳ Spieltage<span id="spieltageCount" class="text-sm font-semibold text-slate-500 dark:text-slate-400"></span></h2>
                 </div>
-                <div id="historyContainerWrap" class="accordion-wrap">
-                    <div class="accordion-inner">
-                        <div id="historyContainer" class="space-y-4 max-h-120 overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
+                <div id="historyContainer" class="mc-list"></div>
+                <button type="button" id="spieltageToggleBtn" onclick="toggleSpieltage()" class="mc-more hidden"><span id="spieltageToggleLabel">Alle Abende anzeigen</span><span id="spieltageToggleIcon" aria-hidden="true">▼</span></button>
             </div>
 
             <div id="sec-statistik" class="bg-gradient-to-br from-slate-800 to-slate-950 text-white p-5 md:p-6 rounded-2xl shadow-xl border border-slate-700/50">
@@ -4419,21 +4447,31 @@
             if (icon) icon.style.transform = isAllTimeTableExpanded ? 'rotate(180deg)' : '';
         }
 
+        // Spieltage-Liste: zugeklappt sind nur die neuesten Abende sichtbar (CSS .mc-list), der Rest kommt auf Knopfdruck.
+        const SPIELTAGE_PREVIEW_COUNT = 3;
+        // Tabelle: Tipp auf das SoG-Kennzeichen zeigt, an welchem Spieltag es genutzt wurde.
+        let sogDatesByPlayer = {};
+        function showSogInfo(name) {
+            const d = sogDatesByPlayer[name];
+            showToast(d ? `${name}: SoG am ${padDateString(d)}` : `${name}: SoG genutzt`, 'info');
+        }
+
         function toggleSpieltage() {
             isSpieltageExpanded = !isSpieltageExpanded;
-            const header = document.getElementById('spieltageHeader');
-            const wrap = document.getElementById('historyContainerWrap');
+            applySpieltageExpanded();
+        }
+
+        function applySpieltageExpanded() {
+            const list = document.getElementById('historyContainer');
+            const btn = document.getElementById('spieltageToggleBtn');
             const icon = document.getElementById('spieltageToggleIcon');
             const label = document.getElementById('spieltageToggleLabel');
-            // Die Trennlinie unter dem Header ergibt nur Sinn, wenn darunter auch etwas folgt -
-            // im eingeklappten Zustand wirkte sie sonst wie eine ins Leere laufende Linie.
-            if (header) header.classList.toggle('mb-4', isSpieltageExpanded);
-            if (header) header.classList.toggle('border-b', isSpieltageExpanded);
-            if (header) header.classList.toggle('dark:border-slate-700', isSpieltageExpanded);
-            if (header) header.classList.toggle('pb-3', isSpieltageExpanded);
-            if (wrap) wrap.classList.toggle('is-open', isSpieltageExpanded);
-            if (icon) icon.style.transform = isSpieltageExpanded ? 'rotate(180deg)' : '';
-            if (label) label.textContent = isSpieltageExpanded ? 'Ausblenden' : 'Anzeigen';
+            if (!list) return;
+            const total = list.querySelectorAll(':scope > .mc-item').length;
+            list.classList.toggle('mc-all', isSpieltageExpanded);
+            if (btn) btn.classList.toggle('hidden', total <= SPIELTAGE_PREVIEW_COUNT);
+            if (icon) icon.textContent = isSpieltageExpanded ? '▲' : '▼';
+            if (label) label.textContent = isSpieltageExpanded ? 'Weniger anzeigen' : `Alle ${total} Abende anzeigen`;
         }
 
         function formatYMDToGerman(ymd) {
@@ -9318,6 +9356,7 @@
             // des gesamten Spielabends führen (weder in der Cloud noch lokal vorhanden).
             const liveDraftStorageKey = `doko_live_draft_${seasonKey}`;
 
+            const wasEditingMatch = !!editingMatchId;
             document.getElementById('matchDate').value = defaultMatchDate(season);
             const hSelect = document.getElementById('matchHostSelect');
             if (hSelect) hSelect.value = "";
@@ -9345,6 +9384,10 @@
             // Eingabebereich für den nächsten Abend) fälschlich mit dem alten Spielstand sichtbar,
             // bis ein anderer Trigger (z.B. Abbrechen) zufällig einen render() auslöste.
             render();
+
+            // Nach dem Speichern schließt sich der Eingabebereich (Sperre wird freigegeben). Offen bleibt
+            // er nur beim Nachtragen historischer Saisons: dort werden oft mehrere Abende nacheinander erfasst.
+            if (wasEditingMatch || !season.isHistorical) toggleAdminModal(false);
 
             // Erfolg wird erst gemeldet, wenn die Cloud den Schreibvorgang bestätigt hat. Dauert das
             // länger als 2 s (schwache Verbindung), steht bis dahin ehrlich "lokal gesichert".
@@ -9778,15 +9821,17 @@
             }
 
             let seasonJokers = {};
+            const seasonJokerDates = {};
             if (season && !isHist && season.matches) {
                 Object.entries(season.matches).forEach(([mId, m]) => {
                     if (m.jokers && mId !== editingMatchId) {
                         Object.keys(m.jokers).forEach(pName => {
-                            if (m.jokers[pName]) seasonJokers[pName] = true;
+                            if (m.jokers[pName]) { seasonJokers[pName] = true; seasonJokerDates[pName] = m.date; }
                         });
                     }
                 });
             }
+            sogDatesByPlayer = seasonJokerDates;
 
             const historicalPointTypeContainer = document.getElementById('historicalPointTypeContainer');
             const modeToggle = document.getElementById('entryModeToggle');
@@ -10202,7 +10247,7 @@
 
                 const mapRow = (p, isQ) => {
                     const hasUsedJoker = !isHist && seasonJokers[p.name];
-                    const jokerBadge = hasUsedJoker ? ` <span class="sog-chip sog-chip-on sog-chip-static sog-chip-table" title="Schmeißen ohne Grund genutzt">SoG</span>` : '';
+                    const jokerBadge = hasUsedJoker ? ` <button type="button" class="sog-chip sog-chip-on sog-chip-table sog-chip-tap" onclick="showSogInfo('${escapeHtml(escapeJsString(p.name))}')" title="Schmeißen ohne Grund genutzt – tippen für das Datum">SoG</button>` : '';
 
                     // Bewusst neutral (statt wie zuvor durchgängig Emerald) - Rang, Name, Schnitt und
                     // Quote sind reine Information, kein Signal. Farbe bleibt in dieser Zeile allein
@@ -10505,9 +10550,6 @@
                 const matchesEntries = Object.entries(season.matches);
                 if (spieltageCountEl) spieltageCountEl.textContent = matchesEntries.length > 0 ? ` (${matchesEntries.length})` : '';
                 historyContainer.innerHTML = matchesEntries.length === 0 ? '<p class="text-gray-400 text-sm italic">Keine Abende.</p>' : [...matchesEntries].sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0)).map(([id, match]) => {
-                    let eveningJokers = !isHist && match.jokers ? Object.keys(match.jokers).filter(k => match.jokers[k]) : [];
-                    let jokerInfo = eveningJokers.length > 0 ? ` <span class="sog-chip sog-chip-on sog-chip-static" title="Schmeißen ohne Grund">SoG: ${eveningJokers.map(escapeHtml).join(', ')}</span>` : '';
-                    let modeBadge = (!isHist && match.mode === 'detailed') ? ` <span class="text-blue-700 dark:text-blue-300 font-bold bg-blue-50 dark:bg-blue-950/20 px-1 rounded border border-blue-200 dark:border-blue-900/60 text-[10px]" title="Spiel für Spiel erfasst">🎮 Spiel für Spiel</span>` : '';
 
                     let sortedEveningPlayers = Object.keys(match.scores).map(pName => ({
                         name: pName,
@@ -10540,23 +10582,19 @@
                     const pointsLabelText = isHist ? (match.pointType === 'spieltag' ? 'Spieltagspunkte' : 'Platzierungspunkte') : 'Spieltagspunkte';
 
                     return `
-                        <div class="bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-200 dark:border-slate-800 text-xs shadow-sm overflow-hidden">
-                            <div onclick="toggleMatchCard('${id}')" class="p-3 bg-slate-100 dark:bg-slate-800 flex justify-between items-start border-b border-gray-200 dark:border-slate-700 cursor-pointer">
-                                <div class="flex flex-wrap items-center gap-1.5 mr-2">
+                        <div class="mc-item text-xs">
+                            <div onclick="toggleMatchCard('${id}')" class="mc-head">
+                                <div class="flex flex-wrap items-center gap-2 mr-2">
                                     <svg id="matchchevron-${id}" class="w-3.5 h-3.5 text-gray-400 dark:text-slate-500 shrink-0 transition-transform" style="transform: ${expandedMatches[id] ? 'rotate(90deg)' : 'rotate(0deg)'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
-                                    <span class="font-bold text-gray-700 dark:text-slate-200 text-sm">${padDateString(match.date)}</span>
-                                    ${match.host ? `<span class="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 text-[10px] px-1.5 py-0.5 rounded font-medium border border-amber-200 dark:border-amber-900">🏠 ${escapeHtml(match.host)}</span>` : ''}
-                                    ${sortedEveningPlayers.length > 0 ? `<span class="text-[10px] text-gray-500 dark:text-slate-400">🏆 ${escapeHtml(sortedEveningPlayers[0].name)}</span>` : ''}
-                                    ${jokerInfo}
-                                    ${modeBadge}
-                                </div>
-                                <div class="flex gap-1 shrink-0">
-                                    <button onclick="event.stopPropagation(); editMatch('${id}')" ${season.status === 'abgeschlossen' ? 'disabled' : ''} class="text-blue-500 hover:text-blue-700 font-bold p-1 disabled:opacity-30 disabled:cursor-not-allowed text-sm cursor-pointer transition" title="Abend bearbeiten">✏️</button>
-                                    <button onclick="event.stopPropagation(); deleteMatch('${id}')" ${season.status === 'abgeschlossen' ? 'disabled' : ''} class="text-red-500 hover:text-red-700 font-bold p-1 disabled:opacity-30 disabled:cursor-not-allowed text-sm cursor-pointer transition" title="Abend loeschen">🗑️</button>
+                                    <span class="font-bold text-gray-700 dark:text-slate-200 text-base">${padDateString(match.date)}</span>
+                                    ${sortedEveningPlayers.length > 0 ? `<span class="text-[13px] text-gray-500 dark:text-slate-400">🏆 ${escapeHtml(sortedEveningPlayers[0].name)}</span>` : ''}
                                 </div>
                             </div>
-                            <div id="matchbody-${id}" class="${expandedMatches[id] ? '' : 'hidden'} p-3 bg-white dark:bg-slate-800">
-                                <p class="font-bold text-gray-500 dark:text-slate-400 text-[10px] uppercase tracking-wider mb-2">Ergebnisse:</p>
+                            <div id="matchbody-${id}" class="${expandedMatches[id] ? '' : 'hidden'} mc-body">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <p class="font-bold text-gray-500 dark:text-slate-400 text-[10px] uppercase tracking-wider">Ergebnisse:</p>
+                                    ${match.host === 'Extern/App' ? '<span class="text-[11px] font-semibold text-gray-500 dark:text-slate-400" title="Gastgeber: Extern/App">📍 Extern/App</span>' : ''}
+                                </div>
                                 <div class="flex flex-col gap-1">
                                     ${sortedEveningPlayers.map((playerObj) => {
                                         const p = playerObj.name;
@@ -10574,7 +10612,7 @@
                                             <div class="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/60 px-2 py-1.5 rounded-lg flex items-center justify-between gap-2">
                                                 <div class="flex items-center gap-2 min-w-0">
                                                     <span class="text-[10px] px-1.5 py-0.5 rounded-sm font-mono tracking-tighter shrink-0 ${rankBadgeClass}">#${rankNum}</span>
-                                                    <span class="font-semibold text-gray-800 dark:text-slate-200 text-sm truncate">${escapeHtml(p)}</span>
+                                                    <span class="font-semibold text-gray-800 dark:text-slate-200 text-sm truncate">${escapeHtml(p)}</span>${match.host === p ? '<span class="text-xs shrink-0" role="img" aria-label="Gastgeber" title="Gastgeber">🏠</span>' : ''}
                                                 </div>
                                                 <div class="flex items-center gap-1.5 shrink-0">
                                                     ${(() => {
@@ -10602,6 +10640,10 @@
                                 <div id="gamelog-${id}" class="hidden mt-2 space-y-1"></div>
                                 <div id="statscontainer-${id}" class="${expandedMatchStats[id] ? '' : 'hidden'} mt-3 space-y-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 rounded-xl"></div>
                                 ` : ''}
+                                <div class="mc-actions">
+                                    <button type="button" onclick="editMatch('${id}')" ${season.status === 'abgeschlossen' ? 'disabled' : ''} class="mc-btn" title="Abend bearbeiten">✏️ Bearbeiten</button>
+                                    <button type="button" onclick="deleteMatch('${id}')" ${season.status === 'abgeschlossen' ? 'disabled' : ''} class="mc-btn mc-danger" title="Abend löschen">🗑️ Löschen</button>
+                                </div>
                             </div>
                         </div>
                     `;
@@ -10626,6 +10668,7 @@
                 historyContainer.innerHTML = '<p class="text-gray-400 dark:text-slate-500 text-sm italic">Keine Abende.</p>';
             }
 
+            applySpieltageExpanded();
             updateSeasonCourseChart(season);
 
             // Signatur des soeben gerenderten Standes merken (siehe computeSeasonsRenderSignature),
