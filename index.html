@@ -495,11 +495,24 @@
         .dark #rosterModal .rs-btn-ghost { background: #334155; color: #e2e8f0; }
 
         /* Regelverstoß-Box im Eingabebereich */
-        .pen-card { background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 8px 10px; }
-        .dark .pen-card { background: rgba(127, 29, 29, .15); border-color: rgba(185, 28, 28, .4); }
-        .pen-title { font-size: 12px; font-weight: 800; color: #b91c1c; }
-        .pen-title span { font-weight: 600; opacity: .8; }
-        .dark .pen-title { color: #fca5a5; }
+        /* Eingeklappt und neutral, solange kein Verstoß eingetragen ist; erst mit Eintrag rot hinterlegt. */
+        .pen-card { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0 10px; }
+        .dark .pen-card { background: #141a22; border-color: #2a3341; }
+        .pen-card.pen-has { background: #fef2f2; border-color: #fecaca; }
+        .dark .pen-card.pen-has { background: rgba(127, 29, 29, .15); border-color: rgba(185, 28, 28, .4); }
+        .pen-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0; border: 0; background: transparent; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+        .pen-title { font-size: 12px; font-weight: 800; color: #64748b; flex: 1 1 auto; min-width: 0; }
+        .pen-title .pen-sub { font-weight: 600; opacity: .8; }
+        .dark .pen-title { color: #94a3b8; }
+        .pen-card.pen-has .pen-title { color: #b91c1c; }
+        .dark .pen-card.pen-has .pen-title { color: #fca5a5; }
+        .pen-sum { font-size: 11px; font-weight: 800; color: #b91c1c; background: #fee2e2; border-radius: 999px; padding: 2px 8px; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .dark .pen-sum { color: #fecaca; background: rgba(185, 28, 28, .35); }
+        .pen-sum:empty { display: none; }
+        .pen-arrow { flex: none; font-size: 10px; color: #94a3b8; transition: transform .15s ease; }
+        .pen-card:not(.pen-collapsed) .pen-arrow { transform: rotate(180deg); }
+        .pen-card.pen-collapsed #penaltyBody { display: none; }
+        #penaltyBody { padding-bottom: 8px; }
         .pen-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .pen-item { display: inline-flex; align-items: center; gap: 2px; }
         .pen-chip { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; cursor: pointer;
@@ -1483,10 +1496,16 @@
 
                     <div id="detailedGameSection" class="hidden space-y-3 pt-3 border-t border-gray-200/50 dark:border-slate-700"></div>
 
-                    <div id="penaltyBox" class="hidden pen-card">
-                        <div class="pen-title">⚠ Regelverstoß <span>(−13 Punkte je Verstoß)</span></div>
-                        <div id="penaltyChips" class="pen-chips"></div>
-                        <p id="penaltyHint" class="pen-hint"></p>
+                    <div id="penaltyBox" class="hidden pen-card pen-collapsed">
+                        <button type="button" id="penaltyToggle" class="pen-toggle" onclick="togglePenaltyBox()" aria-expanded="false" aria-controls="penaltyBody">
+                            <span class="pen-title">⚠ Regelverstoß <span class="pen-sub">(−13 Punkte je Verstoß)</span></span>
+                            <span id="penaltySummary" class="pen-sum"></span>
+                            <span class="pen-arrow" aria-hidden="true">▼</span>
+                        </button>
+                        <div id="penaltyBody">
+                            <div id="penaltyChips" class="pen-chips"></div>
+                            <p id="penaltyHint" class="pen-hint"></p>
+                        </div>
                     </div>
 
                     <div class="flex gap-2 mt-4">
@@ -6116,6 +6135,10 @@
                 : (season.players || []).filter(n => { const cb = document.getElementById('check-' + n); return cb && cb.checked; });
             if (names.length === 0) { box.classList.add('hidden'); chips.innerHTML = ''; return; }
             box.classList.remove('hidden');
+            const penaltyParts = names.filter(n => (tempPenalties[n] || 0) > 0).map(n => n + ' ×' + tempPenalties[n]);
+            box.classList.toggle('pen-has', penaltyParts.length > 0);
+            const sumEl = document.getElementById('penaltySummary');
+            if (sumEl) sumEl.textContent = penaltyParts.join(', ');
             chips.innerHTML = names.map(n => {
                 const c = tempPenalties[n] || 0;
                 const arg = escapeHtml(escapeJsString(n));
@@ -6124,6 +6147,15 @@
             if (hint) hint.textContent = entryMode === 'detailed'
                 ? 'Wird beim Speichern von den Gesamtpunkten abgezogen.'
                 : 'Wird beim Speichern von den eingegebenen Punkten abgezogen.';
+        }
+
+        // Regelverstoß-Box ein-/ausklappen (standardmäßig zu, damit sie im Eingabebereich nicht dominiert).
+        function togglePenaltyBox() {
+            const box = document.getElementById('penaltyBox');
+            const btn = document.getElementById('penaltyToggle');
+            if (!box) return;
+            const collapsed = box.classList.toggle('pen-collapsed');
+            if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         }
 
         function changePenalty(name, delta) {
