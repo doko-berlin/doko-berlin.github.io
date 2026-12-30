@@ -581,6 +581,8 @@
         #bottomNav .bn-main.bn-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; flex: none; }
         #bottomNav .bn-main.bn-locked { background: #64748b; }
         #bottomNav .bn-main:disabled { background: #94a3b8; cursor: not-allowed; }
+        /* Ohne Admin-Hauptaktion (normale Spieler) teilen sich die drei Sprungziele die ganze Breite. */
+        body:not(.role-admin) #bottomNav .bn-item { flex: 1 1 0; width: auto; min-width: 0; }
         #bottomNav button:focus-visible { outline: 2px solid #1f6fa8; outline-offset: 2px; }
         .dark #bottomNav { background: #2b3648; border-top-color: #5b6b83; box-shadow: 0 -8px 22px rgba(0, 0, 0, .55); }
         .dark #bottomNav .bn-item { color: #b4c0d0; }
