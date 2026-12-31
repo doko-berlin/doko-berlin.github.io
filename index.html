@@ -959,10 +959,21 @@
             <h2 class="text-2xl font-bold mb-4 text-steel-800 dark:text-steel-400 border-b dark:border-slate-700 pb-2 flex items-center gap-2">✨ Changelog (What's new?)</h2>
             <div class="space-y-4 max-h-96 overflow-y-auto pr-1">
 
-                <!-- Version 3.0 -->
+                <!-- Version 3.0.5 -->
                 <div class="border-l-2 border-steel-500 pl-3 py-1">
                     <div class="flex justify-between items-center">
-                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 3.0</span>
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 3.0.5</span>
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">31.12.2026</span>
+                    </div>
+                    <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
+                        <li><strong>Erfolgskarten:</strong> Bei Tagessieg, drei Siegen in Folge, persönlichem Bestwert und Saisonmeisterschaft erscheint eine Erfolgskarte mit Umdreh-Effekt, Folienglanz und Konfetti.</li>
+                    </ul>
+                </div>
+
+                <!-- Version 3.0 -->
+                <div class="border-l-2 border-slate-300 dark:border-slate-700 pl-3 py-1">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-600 dark:text-slate-300">Version 3.0</span>
                         <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">30.12.2026</span>
                     </div>
                     <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
@@ -1839,7 +1850,7 @@
             </div>
 
             <form id="registerForm" class="space-y-4 hidden" onsubmit="handleRegister(event)">
-                <p class="text-sm text-slate-600 dark:text-slate-300">Lege dein Konto an. Danach bekommst du eine Mail zur Bestätigung. Anschließend schaltet der Inhaber dich frei.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300">Lege dein Konto an. Danach bekommst du eine Mail zur Bestätigung. Anschließend wirst du manuell für die App freigeschaltet.</p>
                 <div><label class="block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1" for="regEmail">E-Mail-Adresse</label>
                     <input type="email" id="regEmail" autocomplete="email" autocapitalize="none" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-steel-500"></div>
                 <div><label class="block text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1" for="regName">Dein Spielername</label>
@@ -1895,6 +1906,9 @@
                     <div id="menuUserInfo" class="acc-menu-info"></div>
                     <button onclick="openPasswordModal(); closeHeaderMenu();" id="passwordMenuBtn" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
                         🔑 Passwort ändern
+                    </button>
+                    <button onclick="openAchvModal(); closeHeaderMenu();" id="achvMenuBtn" class="owner-only w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
+                        🎉 Erfolgsanimationen
                     </button>
                     <button onclick="openAccessModal(); closeHeaderMenu();" id="accessMenuBtn" class="owner-only w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
                         👥 Zugangsverwaltung <span id="accessPendingBadge" class="acc-badge" style="display:none"></span>
@@ -2520,6 +2534,7 @@
                 ['adminModal', () => toggleAdminModal(false)],
                 ['accessModal', closeAccessModal],
                 ['passwordModal', closePasswordModal],
+                ['achvModal', closeAchvModal],
             ];
             for (const [id, closeFn] of modalCloseMap) {
                 const el = document.getElementById(id);
@@ -5545,6 +5560,7 @@
 
             db.ref('doko_v2_data').on('value', (snapshot) => {
             const data = snapshot.val();
+            try { if (typeof achvSchedule === 'function') achvSchedule(); } catch (e) { /* Erfolgsprüfung darf nie die App stören */ }
 
             // Während der Eingabe im Admin-Modal darf ein eintreffender Cloud-Snapshot
             // (z. B. von einem noch nicht abgeschlossenen saveLiveDraftToCloud()) den lokalen
@@ -7426,7 +7442,11 @@
             const currentStatus = state.seasons[settingsSeasonKey].status;
             const newStatus = currentStatus === "aktiv" ? "abgeschlossen" : "aktiv";
             if (await showConfirm(`Saison „${settingsSeasonKey}“ auf „${newStatus}“ setzen?`)) {
+                const prevClosedAt = state.seasons[settingsSeasonKey].closedAt;
                 state.seasons[settingsSeasonKey].status = newStatus;
+                // Zeitpunkt des Abschlusses (für die Saisonmeister-Feier auf den Spielergeräten)
+                if (newStatus === 'abgeschlossen') state.seasons[settingsSeasonKey].closedAt = Date.now();
+                else delete state.seasons[settingsSeasonKey].closedAt;
                 // Sofortiges Rendern, statt auf das Echo aus Firebase zu warten: Sonst zeigt der
                 // Button bei langsamer/wackliger Verbindung kurzzeitig noch den alten Status an.
                 render();
@@ -7436,6 +7456,7 @@
                     // Cloud-Speicherung fehlgeschlagen: lokal zurückrollen, statt lautlos eine
                     // Änderung vorzugaukeln, die beim nächsten Sync wieder verschwindet.
                     state.seasons[settingsSeasonKey].status = currentStatus;
+                    if (prevClosedAt !== undefined) state.seasons[settingsSeasonKey].closedAt = prevClosedAt; else delete state.seasons[settingsSeasonKey].closedAt;
                     render();
                     showToast(err === 'locked'
                         ? "Änderung fehlgeschlagen: Der Eingabebereich ist gerade gesperrt."
@@ -11694,6 +11715,440 @@
         <button type="button" class="bn-item" data-target="sec-statistik" onclick="navScrollTo('sec-statistik')"><span class="bn-ic" aria-hidden="true">📊</span>Statistik</button>
         <button type="button" id="bottomNavMain" class="bn-main admin-only" onclick="toggleAdminModal(true)">＋ Abend eintragen</button>
     </nav>
+    <!-- ===== Persönliche Erfolgsanimationen (V3.0) =====
+         Erkennung läuft auf JEDEM Gerät selbst (Spieler, dem das Konto zugeordnet ist) auf Basis des
+         bestätigten Cloud-Stands. Einmaligkeit: Protokoll pro Konto im localStorage (doko_ach_v1_<uid>). -->
+    <style>
+        #achvOverlay { position: fixed; inset: 0; z-index: 400; overflow: hidden; opacity: 0; animation: achv-fade-in .3s ease-out forwards; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+            background: radial-gradient(ellipse at 50% 36%, #17305a 0%, #0b172b 62%, #070e1b 100%); color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        #achvOverlay.achv-out { animation: achv-fade-out .35s ease-in forwards; }
+        @keyframes achv-fade-in { to { opacity: 1; } }
+        @keyframes achv-fade-out { from { opacity: 1; } to { opacity: 0; } }
+        #achvCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+        /* Lichtstrahlen + Glühen */
+        #achvOverlay .achv-rays { position: absolute; left: 50%; top: 36%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; opacity: 0; pointer-events: none;
+            background: repeating-conic-gradient(from 0deg, rgba(255,214,130,.20) 0deg 5deg, rgba(255,214,130,0) 5deg 15deg);
+            -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 14%, transparent 34%); mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,.6) 14%, transparent 34%);
+            animation: achv-rays-in 1.2s ease-out var(--flipend) forwards, achv-spin 70s linear infinite; }
+        @keyframes achv-rays-in { to { opacity: 1; } }
+        @keyframes achv-spin { to { transform: rotate(360deg); } }
+        #achvOverlay .achv-glow { position: absolute; left: 50%; top: 36%; width: 120vmin; height: 120vmin; margin: -60vmin 0 0 -60vmin; border-radius: 50%; opacity: 0; pointer-events: none;
+            background: radial-gradient(circle, rgba(255,205,110,.42) 0%, rgba(255,205,110,.10) 40%, transparent 68%); animation: achv-glow 3.2s ease-in-out var(--flipend) infinite; }
+        @keyframes achv-glow { 0%, 100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+        #achvOverlay.k-streak .achv-glow { background: radial-gradient(circle, rgba(255,150,70,.45) 0%, rgba(255,150,70,.10) 40%, transparent 68%); }
+        /* Bühne */
+        #achvOverlay .achv-stage { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding: calc(5vh + env(safe-area-inset-top, 0px)) 18px 4vh; }
+        #achvOverlay .achv-wrap { --cw: min(56vw, 232px, 31vh); width: var(--cw); aspect-ratio: 5 / 7; perspective: 1000px; flex: none; animation: achv-fly .95s cubic-bezier(.2, 1.15, .32, 1) both; }
+        @keyframes achv-fly { from { transform: translateY(95vh) rotate(-16deg) scale(.65); opacity: 0; } 25% { opacity: 1; } to { transform: none; opacity: 1; } }
+        #achvOverlay .achv-tilt { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
+        #achvOverlay .achv-c3d { position: absolute; inset: 0; font-size: calc(var(--cw) / 22); transform-style: preserve-3d; transform: rotateY(180deg); animation: achv-flip .95s cubic-bezier(.3, 1.2, .4, 1) calc(var(--flip) + var(--d, 0s)) forwards; }
+        @keyframes achv-flip { from { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+        #achvOverlay .achv-face { position: absolute; inset: 0; border-radius: 1.25em; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; box-shadow: 0 1.2em 3em rgba(0,0,0,.55), 0 0 2.4em rgba(255,200,100,.28); }
+        #achvOverlay .achv-back { transform: rotateY(180deg); border: .3em solid #e6bf63;
+            background: radial-gradient(circle at 50% 50%, rgba(255,215,130,.22) 0, transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 .35em, transparent .35em .9em), repeating-linear-gradient(-45deg, rgba(255,255,255,.07) 0 .35em, transparent .35em .9em), linear-gradient(160deg, #24508a, #132c52); }
+        #achvOverlay .achv-back::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7em; height: 7em; margin: -3.5em 0 0 -3.5em; border-radius: 50%; border: .18em solid rgba(240,200,110,.7); background: rgba(10,25,50,.55); }
+        #achvOverlay .achv-front { border: .3em solid #e6bf63; color: #fff;
+            background: linear-gradient(155deg, #2e63a3 0%, #17375f 55%, #1e4a82 100%); }
+        #achvOverlay .achv-front::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 .12em, transparent .12em 1.2em), repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 .12em, transparent .12em 1.2em); }
+        #achvOverlay.k-streak .achv-front { background: linear-gradient(155deg, #9a4d1c 0%, #5b2a0e 55%, #7c3a12 100%); border-color: #f0b25a; }
+        #achvOverlay.k-champ .achv-front { background: linear-gradient(155deg, #f4d77a 0%, #c9961d 52%, #e9bf4a 100%); border-color: #fff0b8; color: #4e3604; }
+        #achvOverlay.k-champ .achv-front::before { background: repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 .12em, transparent .12em 1.2em), repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 .12em, transparent .12em 1.2em); }
+        /* Folienglanz (folgt der Neigung) */
+        #achvOverlay .achv-foil { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: .5;
+            background: linear-gradient(115deg, transparent 22%, rgba(255,0,140,.55) 34%, rgba(255,225,0,.55) 43%, rgba(0,255,190,.55) 52%, rgba(70,120,255,.6) 62%, transparent 76%); background-size: 260% 260%; background-position: calc(var(--fx, 50) * 1%) 50%; }
+        #achvOverlay.k-streak .achv-foil { opacity: .26; }
+        #achvOverlay .achv-glare { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(circle at calc(var(--fx, 50) * 1%) calc(var(--fy, 30) * 1%), rgba(255,255,255,.75), transparent 52%); }
+        /* Karteninhalt */
+        #achvOverlay .achv-in { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 .8em; }
+        #achvOverlay .achv-cor { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .1em; font: 800 1.9em/1 Georgia, 'Times New Roman', serif; color: #ffd98a; }
+        #achvOverlay .achv-cor svg { width: .95em; height: 1.2em; }
+        #achvOverlay .achv-cor.tl { left: .9em; top: .8em; }
+        #achvOverlay .achv-cor.br { right: .9em; bottom: .8em; transform: rotate(180deg); }
+        #achvOverlay.k-champ .achv-cor { color: #7a5408; }
+        #achvOverlay .achv-gold { fill: url(#aGold); filter: drop-shadow(0 .15em .25em rgba(0,0,0,.35)); }
+        #achvOverlay .achv-crown { width: 7.6em; height: 4.3em; margin-bottom: .2em; }
+        #achvOverlay .achv-bigsuit { width: 6.6em; height: 8.8em; }
+        #achvOverlay .achv-trophy { width: 8.6em; height: 9.6em; margin-bottom: .6em; }
+        #achvOverlay .achv-lab { margin-top: .7em; font: 800 .95em/1.2 system-ui, sans-serif; letter-spacing: .22em; color: #ffd98a; }
+        #achvOverlay.k-champ .achv-lab { color: #6b4a06; }
+        #achvOverlay .achv-nm { margin-top: .35em; font: italic 700 2.7em/1.1 Georgia, 'Times New Roman', serif; text-shadow: 0 .06em .18em rgba(0,0,0,.4); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #achvOverlay.k-champ .achv-nm { text-shadow: 0 .05em .1em rgba(255,255,255,.35); }
+        #achvOverlay .achv-sb { margin-top: .55em; font: 600 .95em/1.3 system-ui, sans-serif; color: rgba(255,255,255,.78); }
+        #achvOverlay.k-champ .achv-sb { color: rgba(78,54,4,.85); }
+        #achvOverlay .achv-big { font: 800 5.4em/1 system-ui, -apple-system, sans-serif; letter-spacing: -.03em; background: linear-gradient(180deg, #fff 20%, #bcd3f5); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+        #achvOverlay .achv-spark { width: 15em; height: 4em; margin-top: .6em; overflow: visible; }
+        #achvOverlay .achv-spark path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: achv-draw 1.4s ease-out calc(var(--flipend) + .2s) forwards; }
+        @keyframes achv-draw { to { stroke-dashoffset: 0; } }
+        /* Inhalte erscheinen nach dem Umdrehen */
+        #achvOverlay .achv-pop { opacity: 0; transform: translateY(.5em) scale(.94); animation: achv-pop .6s cubic-bezier(.2, .9, .3, 1.2) var(--flipend) forwards; }
+        @keyframes achv-pop { to { opacity: 1; transform: none; } }
+        /* Serien-Fächer */
+        #achvOverlay .achv-fan { --fancw: min(33vw, 150px, 22vh); position: relative; flex: none; width: calc(var(--fancw) * 1.9); height: calc(var(--fancw) * 1.4); }
+        #achvOverlay .achv-fan .achv-wrap { --cw: var(--fancw); position: absolute; left: 50%; top: 0; margin-left: calc(var(--fancw) / -2); }
+        #achvOverlay .achv-fan .achv-wrap.l { transform-origin: 50% 120%; --fan: -17deg; --dx: -29%; }
+        #achvOverlay .achv-fan .achv-wrap.m { --fan: 0deg; --dx: 0%; z-index: 2; }
+        #achvOverlay .achv-fan .achv-wrap.r { transform-origin: 50% 120%; --fan: 17deg; --dx: 29%; }
+        #achvOverlay .achv-fan .achv-wrap { animation: achv-fan-in 1s cubic-bezier(.2, 1.1, .3, 1) var(--d, 0s) both; }
+        @keyframes achv-fan-in { from { transform: translateY(95vh) rotate(-12deg) scale(.6); opacity: 0; } 25% { opacity: 1; } to { transform: translateX(var(--dx)) rotate(var(--fan)); opacity: 1; } }
+        #achvOverlay .achv-fan .achv-bigsuit { width: 4.6em; height: 6.1em; }
+        #achvOverlay .achv-streaknum { font: 800 clamp(54px, 15vh, 92px)/1 system-ui, sans-serif; letter-spacing: -.03em; background: linear-gradient(180deg, #fff 20%, #ffcf8a); -webkit-background-clip: text; background-clip: text; color: transparent; margin-top: -1vh; }
+        /* Text unter der Karte */
+        #achvOverlay .achv-text { flex: none; width: min(92vw, 420px); text-align: center; opacity: 0; transform: translateY(10px); animation: achv-pop .7s ease-out calc(var(--flipend) + .25s) forwards; }
+        #achvOverlay .achv-msg { font: 800 clamp(18px, 5.2vw, 23px)/1.25 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+        #achvOverlay .achv-detail { margin-top: 6px; font: 600 14px/1.35 system-ui, sans-serif; color: #cfe3f6; }
+        #achvOverlay .achv-extra { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.22); font: 700 13px/1.35 system-ui, sans-serif; color: #ffe08a; }
+        #achvOverlay .achv-hint { flex: none; margin-top: 1vh; font: 600 12px system-ui, sans-serif; color: rgba(255,255,255,.55); opacity: 0; animation: achv-pop .8s ease-out calc(var(--flipend) + 2.2s) forwards; }
+        /* Reduzierte Bewegung: ruhige Karte, sofort sichtbar */
+        #achvOverlay.achv-reduced .achv-wrap, #achvOverlay.achv-reduced .achv-fan .achv-wrap { animation: none; opacity: 1; transform: translateX(var(--dx, 0)) rotate(var(--fan, 0deg)); }
+        #achvOverlay.achv-reduced .achv-c3d { animation: none; transform: none; }
+        #achvOverlay.achv-reduced .achv-rays, #achvOverlay.achv-reduced .achv-glow { animation: none; opacity: .6; }
+        #achvOverlay.achv-reduced .achv-pop, #achvOverlay.achv-reduced .achv-text, #achvOverlay.achv-reduced .achv-hint { animation: achv-fade-in .3s ease-out forwards; transform: none; }
+        #achvOverlay.achv-reduced .achv-spark path { animation: none; stroke-dashoffset: 0; }
+    </style>
+    <div id="achvModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeAchvModal()">
+        <div class="bg-white dark:bg-slate-800 dark:border dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 relative" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3 border-b dark:border-slate-700 pb-2">
+                <h2 class="text-xl font-bold text-steel-800 dark:text-steel-400">🎉 Erfolgsanimationen</h2>
+                <button onclick="closeAchvModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-2xl font-bold cursor-pointer p-1">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Bei Tagessieg, drei Siegen in Folge, persönlichem Rekord und Saisonmeisterschaft feiert die App dich auf diesem Gerät. Die Einstellung gilt nur für dieses Gerät.</p>
+            <label class="flex items-center gap-3 mb-4 cursor-pointer select-none"><input type="checkbox" id="achvToggle" onchange="setAchvEnabled(this.checked)" class="w-5 h-5 accent-steel-600"><span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Erfolgsanimationen anzeigen</span></label>
+            <div class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Vorschau</div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="achvPreview('win')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Tagessieg</button>
+                <button onclick="achvPreview('streak')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">3 Siege</button>
+                <button onclick="achvPreview('pb')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Rekord</button>
+                <button onclick="achvPreview('champ')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Saisonmeister</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        'use strict';
+        const LS_ON = 'doko_ach_on';
+        const WINDOW_MS = 48 * 3600 * 1000;       // Nachholfenster: so lange nach Eintragung wird noch gefeiert
+        const NUM = ['', 'Ein', 'Zwei', 'Drei', 'Vier', 'Fünf', 'Sechs', 'Sieben', 'Acht', 'Neun', 'Zehn'];
+        let timer = null, running = false, retries = 0, sessionStatus = null, current = null;
+
+        const enabled = () => safeLocalStorageGet(LS_ON) !== '0';
+        const ledgerKey = uid => 'doko_ach_v1_' + uid;
+        function loadLedger(uid) { try { const r = safeLocalStorageGet(ledgerKey(uid)); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+        function saveLedger(uid, l) { safeLocalStorageSet(ledgerKey(uid), JSON.stringify(l)); }
+
+        /* ---------- Erkennung ---------- */
+        function fmtPts(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+        function evalMatch(name, x) {
+            // Wiederverwendung der bestehenden Dashboard-Logik (gleiche Tagessieg-/Serien-/Bestwert-Definition)
+            const rows = pdCollect(name, 'all');
+            const i = rows.findIndex(r => r.mid === x.mid && r.sk === x.sk);
+            if (i < 0) return null;                          // nicht teilgenommen, disqualifiziert o. Ä.
+            const r = rows[i], pre = rows.slice(0, i), upto = rows.slice(0, i + 1);
+            const out = { r, win: r.won, streak: 0, pbBest: null, pbStreak: null };
+            if (r.won) { let s = 0; for (let k = i; k >= 0 && rows[k].won; k--) s++; out.streak = s; }
+            if (pre.length >= 3 && r.score > 0) {
+                const preMax = Math.max(...pre.map(q => q.score));
+                if (r.score > preMax) out.pbBest = { score: r.score, old: preMax };
+            }
+            const a = pdStats(name, pre).winStreak.max, b = pdStats(name, upto).winStreak.max;
+            if (b >= 3 && b > a) out.pbStreak = { n: b, old: a };
+            return out;
+        }
+        function pbLines(ev) {
+            const l = [];
+            if (ev.pbBest) l.push('Dein bester Abend: ' + fmtPts(ev.pbBest.score) + ' Punkte (bisher ' + fmtPts(ev.pbBest.old) + ')');
+            if (ev.pbStreak) l.push('Deine längste Siegesserie: ' + ev.pbStreak.n + ' Abende (bisher ' + ev.pbStreak.old + ')');
+            return l;
+        }
+        function evaluate(uid, name, seasons) {
+            const now = Date.now();
+            const matches = [];
+            Object.keys(seasons).forEach(sk => {
+                const se = seasons[sk];
+                if (!se || !se.matches) return;
+                Object.keys(se.matches).forEach(mid => matches.push({ sk, mid, m: se.matches[mid], se }));
+            });
+            const status = {}; Object.keys(seasons).forEach(sk => { status[sk] = seasons[sk] && seasons[sk].status; });
+            let L = loadLedger(uid);
+            if (!L) {   // Erster Start auf diesem Gerät/Konto: Bestand stillschweigend als "gesehen" markieren
+                L = { v: 1, seen: {}, done: {}, init: now };
+                matches.forEach(x => { L.seen[x.mid] = 1; });
+                Object.keys(status).forEach(sk => { if (status[sk] === 'abgeschlossen') L.done['champ:' + sk] = 1; });
+                saveLedger(uid, L); sessionStatus = status;
+                return null;
+            }
+            const transitioned = sk => sessionStatus && sessionStatus[sk] === 'aktiv' && status[sk] === 'abgeschlossen';
+            const cands = [];
+            const fresh = matches.filter(x => !L.seen[x.mid]);
+            if (fresh.length > 2) {       // Import/Wiederherstellung o. Ä.: nichts feiern
+                fresh.forEach(x => { L.seen[x.mid] = 1; });
+            } else {
+                fresh.forEach(x => {
+                    L.seen[x.mid] = 1;
+                    const m = x.m || {};
+                    if (x.se.isHistorical || (m.pointType && m.pointType !== 'spieltag')) return;
+                    if (!m.scores || typeof m.scores[name] !== 'number') return;
+                    const created = m.createdTimestamp, ts = m.timestamp;
+                    if (!created || !ts || now - created > WINDOW_MS || created - ts > WINDOW_MS) return;   // zu alt / Nachtrag
+                    const eve = 'eve:' + (m.date || x.mid);
+                    if (L.done[eve]) return;                          // gleicher Abend schon gefeiert (z. B. gelöscht & neu eingetragen)
+                    const ev = evalMatch(name, x);
+                    L.done[eve] = 1;
+                    if (!ev) return;
+                    const extra = pbLines(ev);
+                    const dateTxt = (m.date === todayStr()) ? 'den heutigen Abend' : 'den Abend vom ' + String(m.date).slice(0, 6);
+                    if (ev.win && ev.streak >= 3) cands.push({ pr: 2, kind: 'streak', n: ev.streak, extra, name });
+                    else if (ev.pbBest || ev.pbStreak) cands.push({ pr: 3, kind: 'pb', ev, name });
+                    else if (ev.win) cands.push({ pr: 4, kind: 'win', dateTxt, name, score: ev.r.score, date: m.date });
+                });
+            }
+            Object.keys(seasons).forEach(sk => {
+                const se = seasons[sk];
+                if (!se || se.status !== 'abgeschlossen' || se.isHistorical || L.done['champ:' + sk]) return;
+                L.done['champ:' + sk] = 1;
+                const eligible = se.closedAt ? (now - se.closedAt <= WINDOW_MS) : transitioned(sk);
+                if (!eligible) return;
+                const first = getSeasonRankedPlayers(sk).find(p => p.name === name && p.rank === 1);
+                if (first) cands.push({ pr: 1, kind: 'champ', season: sk, seasonName: se.name || sk, name });
+            });
+            saveLedger(uid, L); sessionStatus = status;
+            cands.sort((a, b) => a.pr - b.pr);
+            return cands[0] || null;
+        }
+        function todayStr() { const d = new Date(); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+
+        async function run() {
+            if (running) return;
+            running = true;
+            try {
+                const u = auth.currentUser, name = myProfile && myProfile.playerName;
+                if (!u || !name || ['player', 'admin', 'owner'].indexOf(myRole) < 0) return;
+                if (document.hidden) return;                     // wird bei visibilitychange erneut angestoßen
+                if (pendingCloudWrites > 0) { if (retries++ < 40) schedule(1500); return; }
+                const snap = await db.ref('doko_v2_data').once('value');
+                if (pendingCloudWrites > 0) { if (retries++ < 40) schedule(1500); return; }
+                retries = 0;
+                const data = snap.val();
+                if (!data || !data.seasons) return;
+                let ev = null;
+                const real = state.seasons;
+                state.seasons = data.seasons;                    // bestätigter Cloud-Stand; synchron, danach sofort zurück
+                try { ev = evaluate(u.uid, name, data.seasons); } finally { state.seasons = real; }
+                if (ev && enabled()) show(ev);
+            } catch (e) { console.warn('Erfolgsprüfung fehlgeschlagen:', e); }
+            finally { running = false; }
+        }
+        function schedule(delay) { clearTimeout(timer); timer = setTimeout(run, delay == null ? 1200 : delay); }
+        window.achvSchedule = () => schedule();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(800); });
+
+        /* ---------- Anzeige ---------- */
+        function messageFor(ev) {
+            const n = ev.name;
+            if (ev.kind === 'champ') return { msg: 'Saisonmeister! Glückwunsch, ' + n + '!', detail: ev.season, extra: [] };
+            if (ev.kind === 'streak') {
+                const w = NUM[ev.n] ? NUM[ev.n] + ' Siege' : ev.n + ' Siege';
+                return { msg: w + ' in Folge! Du bist gerade nicht zu stoppen, ' + n + '!', detail: '', extra: (ev.extra || []).map(t => 'Außerdem neuer persönlicher Rekord – ' + t) };
+            }
+            if (ev.kind === 'pb') {
+                const l = pbLines(ev.ev), both = l.length > 1;
+                const head = both ? 'Neue persönliche Rekorde: Dein bester Abend und deine längste Siegesserie!'
+                    : ev.ev.pbBest ? 'Neuer persönlicher Rekord: Dein bester Abend!' : 'Neuer persönlicher Rekord: Deine längste Siegesserie!';
+                return { msg: head, detail: l.join('\n'), extra: [] };
+            }
+            return { msg: 'Glückwunsch, ' + n + '! Du hast ' + (ev.dateTxt || 'den heutigen Abend') + ' gewonnen!', detail: '', extra: [] };
+        }
+        /* ---------- Erfolgskarten (Darstellung) ---------- */
+        const SUITS = {
+            club: '<circle cx="12" cy="8.5" r="6"/><circle cx="6" cy="18" r="6"/><circle cx="18" cy="18" r="6"/><path d="M12 16 L17 31 H7Z"/>',
+            spade: '<path d="M12 1C12 1 1 12 1 19a6 6 0 0 0 10 4L9 31h6l-2-8a6 6 0 0 0 10-4C23 12 12 1 12 1Z"/>',
+            diamond: '<path d="M12 1 L22 16 L12 31 L2 16Z"/>'
+        };
+        const suitSvg = (k, cls, fill) => '<svg class="' + (cls || '') + ' achv-gold" viewBox="0 0 24 32" aria-hidden="true"' + (fill ? ' style="fill:' + fill + ';filter:none"' : '') + '>' + SUITS[k] + '</svg>';
+        const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#7a5408"><polygon points="12,2 15,9 22,9.5 16.5,14.5 18.5,22 12,18 5.5,22 7.5,14.5 2,9.5 9,9"/></svg>';
+        const DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
+            '<linearGradient id="aGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="32"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#f0b429"/><stop offset="1" stop-color="#b9780b"/></linearGradient>' +
+            '<linearGradient id="aGoldB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#f0b429"/><stop offset="1" stop-color="#b9780b"/></linearGradient>' +
+            '</defs></svg>';
+        const CROWN = '<svg class="achv-crown" viewBox="0 0 76 46" aria-hidden="true" style="filter:drop-shadow(0 .15em .25em rgba(0,0,0,.4))"><g fill="url(#aGoldB)"><path d="M4 38 L8 12 L24 25 L38 6 L52 25 L68 12 L72 38Z"/><rect x="4" y="38" width="68" height="7" rx="3.5"/><circle cx="8" cy="9" r="4.5"/><circle cx="38" cy="4.5" r="5"/><circle cx="68" cy="9" r="4.5"/></g></svg>';
+        const TROPHY = '<svg class="achv-trophy" viewBox="0 0 86 96" aria-hidden="true" style="filter:drop-shadow(0 .2em .3em rgba(60,35,0,.45))"><g fill="url(#aGoldB)"><path d="M20 6 H66 V34 C66 52 54 60 43 60 C32 60 20 52 20 34Z"/><rect x="39" y="58" width="8" height="18"/><path d="M22 92 L27 76 H59 L64 92Z"/></g><g fill="none" stroke="#d99a1a" stroke-width="6" stroke-linecap="round"><path d="M20 14 H9 C9 34 14 40 25 42"/><path d="M66 14 H77 C77 34 72 40 61 42"/></g><path d="M30 14 V32 C30 42 36 48 43 50" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round"/></svg>';
+        const SPARK = '<svg class="achv-spark" viewBox="0 0 150 40" aria-hidden="true"><path pathLength="1" d="M2 35 L22 29 L40 32 L60 21 L80 25 L100 13 L120 16 L146 4" fill="none" stroke="#ffd98a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle class="achv-pop" cx="146" cy="4" r="4" fill="#fff" style="animation-delay:calc(var(--flipend) + 1.5s)"/></svg>';
+        const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const cor = (letter, icon) => '<div class="achv-cor tl"><b>' + letter + '</b>' + icon + '</div><div class="achv-cor br"><b>' + letter + '</b>' + icon + '</div>';
+        const FOIL = '<div class="achv-foil"></div><div class="achv-glare"></div>';
+        const backFace = suit => '<div class="achv-face achv-back">' + suitSvg(suit, '', null).replace('<svg ', '<svg style="position:absolute;left:50%;top:50%;width:2.6em;height:3.5em;margin:-1.75em 0 0 -1.3em;z-index:1" ') + '</div>';
+        function cardHtml(ev) {
+            let inner, back = 'club', corner;
+            if (ev.kind === 'champ') {
+                corner = cor('', STAR);
+                inner = TROPHY + '<div class="achv-lab">SAISONMEISTER</div><div class="achv-nm">' + esc(ev.name) + '</div><div class="achv-sb">' + esc(ev.seasonName || ev.season) + '</div>';
+            } else if (ev.kind === 'pb') {
+                back = 'spade'; corner = cor('A', suitSvg('spade'));
+                const b = ev.ev.pbBest;
+                if (b) inner = '<div class="achv-lab" style="margin:0 0 .5em">BESTER ABEND</div><div class="achv-big" data-count="' + b.score + '" data-prefix="+">+0</div><div class="achv-sb">bisher ' + fmtPts(b.old) + '</div>' + SPARK;
+                else inner = '<div class="achv-lab" style="margin:0 0 .5em">LÄNGSTE SIEGESSERIE</div><div class="achv-big" data-count="' + ev.ev.pbStreak.n + '" data-prefix="">0</div><div class="achv-sb">Abende in Folge · bisher ' + ev.ev.pbStreak.old + '</div>' + SPARK;
+            } else {
+                corner = cor('D', suitSvg('club'));
+                const sub = (typeof ev.score === 'number' ? fmtPts(ev.score) + ' Punkte' : '') + (ev.score != null && ev.date ? ' · ' : '') + (ev.date || '');
+                inner = CROWN + suitSvg('club', 'achv-bigsuit') + '<div class="achv-lab">TAGESSIEG</div><div class="achv-nm">' + esc(ev.name) + '</div>' + (sub ? '<div class="achv-sb">' + esc(sub) + '</div>' : '');
+            }
+            return '<div class="achv-wrap"><div class="achv-tilt"><div class="achv-c3d">' + backFace(back) +
+                '<div class="achv-face achv-front">' + corner + '<div class="achv-in">' + inner + '</div>' + FOIL + '</div></div></div></div>';
+        }
+        function streakHtml(ev) {
+            const one = (cls, d) => '<div class="achv-wrap ' + cls + '" style="--d:' + d + 's"><div class="achv-tilt"><div class="achv-c3d">' + backFace('diamond') +
+                '<div class="achv-face achv-front">' + cor('A', suitSvg('diamond')) + '<div class="achv-in">' + suitSvg('diamond', 'achv-bigsuit') + '</div>' + FOIL + '</div></div></div></div>';
+            return '<div class="achv-fan">' + one('l', 0) + one('r', .12) + one('m', .24) + '</div>' +
+                '<div class="achv-streaknum achv-pop" data-count="' + ev.n + '" data-prefix="">0</div>';
+        }
+        const PARTICLE_COLORS = { std: ['#5aa0d6', '#ffffff', '#ffd166', '#8db6e0', '#f08a7a'], gold: ['#ffe27a', '#f0b429', '#fff4c2', '#d99a1a', '#ffffff'] };
+        function startFx(canvas, kind, T) {
+            const reduced = canvas.parentNode.classList.contains('achv-reduced');
+            if (reduced) return () => {};
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            const W = canvas.width = Math.round(canvas.clientWidth * dpr), H = canvas.height = Math.round(canvas.clientHeight * dpr);
+            const ctx = canvas.getContext('2d');
+            const cols = kind === 'champ' ? PARTICLE_COLORS.gold : PARTICLE_COLORS.std;
+            const parts = [], sparks = [];
+            const rnd = (a, b) => a + Math.random() * (b - a);
+            function confetti(cx, cy, n, spread) {
+                for (let i = 0; i < n; i++) {
+                    const a = -Math.PI / 2 + rnd(-spread, spread), s = rnd(5, 13) * dpr;
+                    parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, rot: rnd(0, 6.3), vr: rnd(-.3, .3), w: rnd(5, 10) * dpr, h: rnd(3, 6) * dpr, c: cols[(Math.random() * cols.length) | 0], life: 1 });
+                }
+            }
+            function firework(cx, cy) {
+                const n = 34, col = cols[(Math.random() * cols.length) | 0];
+                for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + rnd(-.1, .1), s = rnd(2.5, 6) * dpr; sparks.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: col, life: 1 }); }
+            }
+            const c = T.cheer * 1000;
+            const plan = { win: [[c, 70], [c + 900, 40]], streak: [[c, 80], [c + 1000, 60]], champ: [[c, 90], [c + 1200, 60]], pb: [[c, 70], [c + 900, 30]] }[kind] || [];
+            const fw = kind === 'streak' ? [c - 300, c + 500, c + 1300, c + 2100] : [];
+            const t0 = performance.now(); let raf = 0, stopped = false;
+            const fired = {}, fwFired = {}; let frameNo = 0;
+            function frame(t) {
+                if (stopped) return;
+                const el = t - t0;
+                plan.forEach((p, i) => { if (!fired[i] && el >= p[0]) { fired[i] = 1; confetti(W / 2, H * .45, p[1], 1.15); } });
+                // Konfetti-Regen: ab dem Jubel bis kurz vor Schluss kontinuierlich von oben (begrenzt, damit es flüssig bleibt)
+                if (el >= c && parts.length < 150 && (frameNo++ % 2 === 0)) {
+                    for (let k = 0; k < 2; k++) parts.push({ x: rnd(0, W), y: -12 * dpr, vx: 0, vy: rnd(2.2, 4.6) * dpr, ph: rnd(0, 6.3), rain: 1, rot: rnd(0, 6.3), vr: rnd(-.12, .12), w: rnd(5, 10) * dpr, h: rnd(3, 6) * dpr, c: cols[(Math.random() * cols.length) | 0], life: 1 });
+                }
+                fw.forEach((ft, i) => { if (!fwFired[i] && el >= ft) { fwFired[i] = 1; firework(W * rnd(.2, .8), H * rnd(.18, .42)); } });
+                ctx.clearRect(0, 0, W, H);
+                for (let i = parts.length - 1; i >= 0; i--) {
+                    const p = parts[i];
+                    if (p.rain) { p.ph += .07; p.x += Math.sin(p.ph) * 1.1 * dpr; p.y += p.vy; p.rot += p.vr; }
+                    else { p.vy += .35 * dpr; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .004; }
+                    if (p.y > H + 20 || p.life <= 0) { parts.splice(i, 1); continue; }
+                    ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.6); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+                }
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const s = sparks[i]; s.vy += .06 * dpr; s.vx *= .985; s.vy *= .985; s.x += s.vx; s.y += s.vy; s.life -= .016;
+                    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+                    ctx.globalAlpha = s.life; ctx.strokeStyle = s.c; ctx.lineWidth = 2.2 * dpr; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 2.2, s.y - s.vy * 2.2); ctx.stroke(); ctx.globalAlpha = 1;
+                }
+                raf = requestAnimationFrame(frame);
+            }
+            raf = requestAnimationFrame(frame);
+            return () => { stopped = true; cancelAnimationFrame(raf); };
+        }
+        function startAnim(el, T, reduced) {
+            const tilts = el.querySelectorAll('.achv-tilt');
+            const counters = Array.prototype.slice.call(el.querySelectorAll('[data-count]'));
+            if (reduced) { counters.forEach(c => { c.textContent = (c.dataset.prefix || '') + c.dataset.count; }); return () => {}; }
+            let raf = 0, stopped = false, ptr = null, gyro = null, rx = 0, ry = 0, rel = 0;
+            const t0 = performance.now(), cStart = T.cheer * 1000, cDur = 1100;
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            const onMove = e => { ptr = { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight }; clearTimeout(rel); };
+            const onUp = () => { clearTimeout(rel); rel = setTimeout(() => { ptr = null; }, 900); };
+            const onOri = e => { if (e.gamma == null || e.beta == null) return; gyro = { x: clamp(e.gamma, -30, 30) / 30, y: clamp((e.beta - 45), -30, 30) / 30 }; };
+            el.addEventListener('pointermove', onMove); el.addEventListener('pointerdown', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
+            window.addEventListener('deviceorientation', onOri);
+            function frame(t) {
+                if (stopped) return;
+                const s = (t - t0) / 1000;
+                let tx, ty;
+                if (ptr) { tx = -(ptr.y - .5) * 24; ty = (ptr.x - .5) * 34; }
+                else if (gyro) { tx = -gyro.y * 14; ty = gyro.x * 20; }
+                else { ty = Math.sin(s * 1.15) * 11; tx = Math.cos(s * .8) * 4.5; }
+                rx += (tx - rx) * .12; ry += (ty - ry) * .12;
+                const fx = clamp(50 + ry * 2.6, 0, 100), fy = clamp(30 - rx * 2.6, 0, 100);
+                for (let i = 0; i < tilts.length; i++) { const st = tilts[i].style; st.setProperty('--rx', rx.toFixed(2) + 'deg'); st.setProperty('--ry', ry.toFixed(2) + 'deg'); st.setProperty('--fx', fx.toFixed(1)); st.setProperty('--fy', fy.toFixed(1)); }
+                const el_ = t - t0;
+                if (el_ >= cStart) {
+                    const k = clamp((el_ - cStart) / cDur, 0, 1), e = 1 - Math.pow(1 - k, 3);
+                    for (let i = 0; i < counters.length; i++) { const c = counters[i]; c.textContent = (c.dataset.prefix || '') + Math.round(e * Number(c.dataset.count)); }
+                }
+                raf = requestAnimationFrame(frame);
+            }
+            raf = requestAnimationFrame(frame);
+            return () => { stopped = true; cancelAnimationFrame(raf); clearTimeout(rel); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp); window.removeEventListener('deviceorientation', onOri); };
+        }
+        const TIMING = {   // Umdreh-Start, Umdreh-Ende = Jubel-Start (s), Gesamtdauer (ms) – bewusst lang genug zum Lesen
+            win: { flip: .8, cheer: 1.75, total: 7800 },
+            streak: { flip: .8, cheer: 1.75, total: 8000 },
+            champ: { flip: .8, cheer: 1.75, total: 8400 },
+            pb: { flip: .8, cheer: 1.75, total: 7400 }
+        };
+        function close() {
+            if (!current) return;
+            const c = current; current = null;
+            clearTimeout(c.timer); c.stopFx();
+            c.el.classList.add('achv-out');
+            setTimeout(() => { if (c.el.parentNode) c.el.parentNode.removeChild(c.el); }, 380);
+            document.removeEventListener('keydown', c.onKey);
+        }
+        function show(ev) {
+            if (current) return;
+            const T = TIMING[ev.kind] || TIMING.win, M = messageFor(ev);
+            const el = document.createElement('div');
+            const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            el.id = 'achvOverlay'; el.className = 'k-' + ev.kind + (reduced ? ' achv-reduced' : '');
+            el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Erfolg');
+            el.style.setProperty('--flip', T.flip + 's'); el.style.setProperty('--flipend', T.cheer + 's');
+            el.innerHTML = DEFS + '<canvas id="achvCanvas"></canvas><div class="achv-rays"></div><div class="achv-glow"></div>' +
+                                '<div class="achv-stage">' + (ev.kind === 'streak' ? streakHtml(ev) : cardHtml(ev)) +
+                '<div class="achv-text"><div class="achv-msg"></div><div class="achv-detail"></div></div><div class="achv-hint">Tippen zum Schließen</div></div>';
+            el.querySelector('.achv-msg').textContent = M.msg;
+            const d = el.querySelector('.achv-detail');
+            if (M.detail) { d.style.whiteSpace = 'pre-line'; d.textContent = M.detail; } else d.remove();
+            (M.extra || []).forEach(t => { const x = document.createElement('div'); x.className = 'achv-extra'; x.textContent = t; el.querySelector('.achv-text').appendChild(x); });
+            document.body.appendChild(el);
+            const stopFx = startFx(el.querySelector('#achvCanvas'), ev.kind, T), stopAnim = startAnim(el, T, reduced);
+            const shownAt = Date.now();
+            let down = null, moved = false;
+            el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; moved = false; });
+            el.addEventListener('pointermove', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) moved = true; });
+            el.addEventListener('click', e => { if (!moved && Date.now() - shownAt > 700) close(); moved = false; });
+            const onKey = e => { if (e.key === 'Escape') close(); };
+            document.addEventListener('keydown', onKey);
+            current = { el, stopFx: () => { stopFx(); stopAnim(); }, onKey, timer: 0 };   // bleibt stehen, bis getippt wird
+        }
+        window.achvPreview = function (kind) {
+            closeAchvModal();
+            const name = (myProfile && myProfile.playerName) || 'Lutz';
+            const ev = {
+                win: { kind: 'win', name, dateTxt: 'den heutigen Abend', score: 54, date: todayStr() },
+                streak: { kind: 'streak', name, n: 3, extra: [] },
+                champ: { kind: 'champ', name, season: 'Zweites Halbjahr 2026', seasonName: 'Zweites Halbjahr 2026' },
+                pb: { kind: 'pb', name, ev: { pbBest: { score: 54, old: 48 }, pbStreak: null } }
+            }[kind];
+            setTimeout(() => { if (current) close(); setTimeout(() => show(ev), current ? 340 : 0); }, 120);
+        };
+        window.openAchvModal = function () {
+            document.getElementById('achvToggle').checked = enabled();
+            document.getElementById('achvModal').classList.remove('hidden');
+            lockBodyScroll(); registerModalOpen();
+        };
+        window.closeAchvModal = function () {
+            const m = document.getElementById('achvModal');
+            if (!m || m.classList.contains('hidden')) return;
+            m.classList.add('hidden'); unlockBodyScroll(); registerModalClose();
+        };
+        window.setAchvEnabled = function (on) { safeLocalStorageSet(LS_ON, on ? '1' : '0'); };
+        window.__achv = { evaluate, run, loadLedger, show, close, evalMatch, schedule };
+    })();
+    </script>
     <script>
         /* ---------- Solo-Berater (Menü) ----------
          * Der Rechner (eigenständige Seite) steckt als Text in SOLO_BERATER_HTML und läuft in einem iframe
