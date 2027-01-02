@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="tailwind.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     <style>
         /* Sora als Standardschrift: überschreibt die von tailwind.css gesetzte CSS-Variable
@@ -845,8 +846,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#206a92">
@@ -959,10 +960,21 @@
             <h2 class="text-2xl font-bold mb-4 text-steel-800 dark:text-steel-400 border-b dark:border-slate-700 pb-2 flex items-center gap-2">✨ Changelog (What's new?)</h2>
             <div class="space-y-4 max-h-96 overflow-y-auto pr-1">
 
-                <!-- Version 3.0.5 -->
+                <!-- Version 3.0.6 -->
                 <div class="border-l-2 border-steel-500 pl-3 py-1">
                     <div class="flex justify-between items-center">
-                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 3.0.5</span>
+                        <span class="text-sm font-bold text-slate-800 dark:text-slate-200">Version 3.0.6</span>
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">02.01.2027</span>
+                    </div>
+                    <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
+                        <li><strong>Schnellerer Start:</strong> Die App zeigt beim Öffnen sofort den zuletzt gesehenen Stand an und gleicht ihn im Hintergrund mit der Cloud ab. Schriften und Diagramme laden im Hintergrund, die Tabelle erscheint dadurch früher.</li>
+                    </ul>
+                </div>
+
+                <!-- Version 3.0.5 -->
+                <div class="border-l-2 border-slate-300 dark:border-slate-700 pl-3 py-1">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm font-bold text-slate-600 dark:text-slate-300">Version 3.0.5</span>
                         <span class="text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 font-bold px-1.5 py-0.5 rounded">31.12.2026</span>
                     </div>
                     <ul class="list-disc list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5 mt-2">
@@ -1807,20 +1819,7 @@
     <!-- Lade-Bildschirm: sichtbar, bis der Firebase-Auth-Status bekannt ist. Verhindert, dass
          bereits angemeldete Nutzer kurz das Login-Formular aufblitzen sehen, bevor automatisch
          zur App weitergeleitet wird. -->
-    <div id="authLoadingScreen" class="fixed inset-0 bg-slate-900 z-[210] flex items-center justify-center p-4">
-        <div class="flex flex-col items-center gap-4">
-            <svg class="w-10 h-14 drop-shadow-[0_5px_8px_rgba(0,0,0,0.4)] select-none bg-white rounded-lg -rotate-6" viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg">
-                <rect width="60" height="90" rx="6" fill="white" stroke="#f43f5e" stroke-width="1.5"/>
-                <text x="5" y="18" font-family="system-ui, sans-serif" font-weight="900" font-size="16" fill="#e11d48">Q</text>
-                <text x="5" y="32" font-family="system-ui, sans-serif" font-size="14" fill="#e11d48">♥</text>
-                <text x="30" y="60" font-family="system-ui, sans-serif" font-size="30" fill="#e11d48" text-anchor="middle">♥</text>
-            </svg>
-            <svg class="animate-spin h-6 w-6 text-steel-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-            </svg>
-        </div>
-    </div>
+    <div id="authLoadingScreen" class="fixed inset-0 bg-slate-900 z-[210]"></div>
 
     <!-- Login-Fenster -->
     <div id="loginScreen" class="fixed inset-0 bg-slate-900 z-[200] flex items-center justify-center p-4 hidden">
@@ -5560,6 +5559,8 @@
 
             db.ref('doko_v2_data').on('value', (snapshot) => {
             const data = snapshot.val();
+            dataFromCache = false;
+            if (data && data.seasons) { bootData = data; scheduleBootSave(); }
             try { if (typeof achvSchedule === 'function') achvSchedule(); } catch (e) { /* Erfolgsprüfung darf nie die App stören */ }
 
             // Während der Eingabe im Admin-Modal darf ein eintreffender Cloud-Snapshot
@@ -5764,6 +5765,7 @@
 
         function writeSeasonsToCloudRaw() {
             if (!isAdmin()) return Promise.reject('no-permission');
+            if (dataFromCache) { showToast('Die Daten werden noch aktualisiert – bitte einen Moment warten und dann erneut speichern.', 'error'); return Promise.reject('data-not-synced'); }
             // Promise zurückgeben, damit Aufrufer (z.B. saveMatch) auf eine bestätigte
             // Speicherung warten können, bevor sie lokale Kopien (Draft/localStorage) löschen.
             //
@@ -5842,6 +5844,7 @@
         let liveDraftRetryTimeout = null;
         function saveLiveDraftToCloud(retryCount) {
             if (!isAdmin()) return;
+            if (dataFromCache) { setTimeout(() => saveLiveDraftToCloud(retryCount), 800); return; }
             retryCount = retryCount || 0;
             if (!hasEditLock) {
                 console.warn('Schreibzugriff verweigert: Eingabebereich ist nicht durch diese Sitzung gesperrt.');
@@ -6880,6 +6883,7 @@
             if (!await showConfirm('Möchtest du dich wirklich abmelden?')) return;
             releaseEditLock();
             stopRoleWatch();
+            clearBootCache(auth.currentUser && auth.currentUser.uid);
             auth.signOut();
         }
 
@@ -7016,6 +7020,46 @@
             }).catch(() => {});
         }
 
+        // ---------- Start-Zwischenspeicher ----------
+        // Speichert Rolle und zuletzt gesehenen Datenstand pro Konto auf dem Gerät, damit die App beim
+        // nächsten Start sofort etwas anzeigt, während Firebase noch lädt. Der Cloud-Stand ersetzt ihn
+        // automatisch. Solange nur der Zwischenspeicher angezeigt wird (dataFromCache), wird NICHT
+        // in die Cloud geschrieben: Schreibvorgänge senden den kompletten Stand.
+        let dataFromCache = false, bootProfile = null, bootData = null, bootSaveTimer = null;
+        const bootKey = uid => 'doko_boot_v1_' + uid;
+        function scheduleBootSave() {
+            clearTimeout(bootSaveTimer);
+            bootSaveTimer = setTimeout(() => {
+                try {
+                    if (!bootProfile || !bootData || !bootData.seasons) return;
+                    if (['player', 'admin', 'owner'].indexOf(bootProfile.profile.role) < 0) return;
+                    const seasons = {};
+                    Object.keys(bootData.seasons).forEach(k => { const se = bootData.seasons[k]; if (se && typeof se === 'object') { const c = Object.assign({}, se); delete c.liveDraft; seasons[k] = c; } });
+                    safeLocalStorageSet(bootKey(bootProfile.uid), JSON.stringify({ v: 1, profile: bootProfile.profile, data: { seasons, manualRecords: bootData.manualRecords || {}, players: bootData.players || null } }));
+                } catch (e) { /* Zwischenspeicher ist nur eine Beschleunigung */ }
+            }, 2500);
+        }
+        function primeFromBootCache(user) {
+            try {
+                if (appStarted || dataFromCache) return;
+                const raw = safeLocalStorageGet(bootKey(user.uid));
+                if (!raw) return;
+                const c = JSON.parse(raw);
+                if (!c || !c.profile || ['player', 'admin', 'owner'].indexOf(c.profile.role) < 0 || !c.data || !c.data.seasons) return;
+                myProfile = c.profile; myRole = c.profile.role; applyRoleUi();
+                state.seasons = c.data.seasons; state.manualRecords = c.data.manualRecords || {};
+                Object.keys(state.seasons).forEach(key => {
+                    if (!state.seasons[key].players) state.seasons[key].players = (c.data.players && c.data.players.length) ? [...c.data.players] : [];
+                });
+                const keys = Object.keys(state.seasons);
+                if ((!state.currentSeasonKey || !state.seasons[state.currentSeasonKey]) && keys.length) { sortSeasonsChronologically(keys); state.currentSeasonKey = keys[0]; }
+                dataFromCache = true;
+                enterApp(user);
+                render();
+            } catch (e) { console.warn('Start-Zwischenspeicher nicht nutzbar:', e); }
+        }
+        function clearBootCache(uid) { try { if (uid) safeLocalStorageRemove(bootKey(uid)); } catch (e) {} bootProfile = null; bootData = null; }
+
         function watchRole(user) {
             roleRef = db.ref('users/' + user.uid);
             roleRef.on('value', (snap) => {
@@ -7027,6 +7071,8 @@
                     return;
                 }
                 myProfile = v; myRole = v.role || 'pending';
+                bootProfile = { uid: user.uid, profile: v }; scheduleBootSave();
+                if (['player', 'admin', 'owner'].indexOf(myRole) < 0) clearBootCache(user.uid);
                 applyRoleUi();
                 if (myRole === 'player' || myRole === 'admin' || myRole === 'owner') {
                     enterApp(user);
@@ -7073,15 +7119,20 @@
                 leaveApp(); showAccess('verify', user);
                 return;
             }
+            primeFromBootCache(user);
             watchRole(user);
         }
 
         auth.languageCode = 'de';
         auth.onAuthStateChanged((user) => {
-            const authLoadingScreen = document.getElementById('authLoadingScreen');
-            // Auth-Status ist jetzt bekannt: Lade-Bildschirm in jedem Fall ausblenden.
-            if (authLoadingScreen) authLoadingScreen.classList.add('hidden');
-            handleAuthUser(user);
+            const go = () => {
+                const authLoadingScreen = document.getElementById('authLoadingScreen');
+                // Auth-Status ist jetzt bekannt: Lade-Bildschirm in jedem Fall ausblenden.
+                if (authLoadingScreen) authLoadingScreen.classList.add('hidden');
+                handleAuthUser(user);
+            };
+            // Chart.js und Sortable laden mit defer: erst starten, wenn sie ausgeführt wurden (DOMContentLoaded).
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true }); else go();
         });
 
         function accessRecheck() {
